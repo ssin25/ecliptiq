@@ -1,0 +1,2640 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#05070B" />
+  <title>ECLIPTIQ</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #05070B;
+      --surface: rgba(16, 20, 30, 0.78);
+      --surface-solid: #0E131F;
+      --elevated: rgba(24, 31, 46, 0.75);
+      --border: rgba(255, 255, 255, 0.075);
+      --border-strong: rgba(255, 255, 255, 0.15);
+      --text: #F8FAFC;
+      --text-2: #CBD5E1;
+      --muted: #64748B;
+      --accent: #E2E8F0;
+      --indigo: #818CF8;
+      --cyan: #38BDF8;
+      --emerald: #34D399;
+      --amber: #FBBF24;
+      --rose: #FB7185;
+      --mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+      --sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: var(--sans);
+      background: radial-gradient(ellipse 90% 42% at 50% -8%, rgba(99, 102, 241, 0.16), transparent 70%), var(--bg);
+      color: var(--text);
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .screen { display: none; flex: 1; flex-direction: column; overflow-y: auto; }
+    .screen.active { display: flex; }
+
+    .wrap { width: 100%; max-width: 480px; margin: 0 auto; padding: 22px 18px 44px; }
+    .eyebrow {
+      font-family: var(--mono); font-size: 10.5px; letter-spacing: 1.4px; text-transform: uppercase;
+      color: var(--indigo); display: inline-flex; align-items: center; gap: 6px; margin-bottom: 10px;
+    }
+    .eyebrow::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--indigo); box-shadow: 0 0 10px var(--indigo); }
+    h1 { font-size: 26px; font-weight: 800; letter-spacing: -0.6px; line-height: 1.15; margin-bottom: 6px; }
+    .subtitle { font-size: 13.5px; color: var(--muted); line-height: 1.5; margin-bottom: 22px; }
+
+    .glass {
+      background: var(--surface);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+      margin-bottom: 14px;
+    }
+    .glass-title {
+      font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.9px;
+      color: var(--muted); margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center;
+    }
+
+    label { display: block; font-size: 11.5px; font-weight: 600; color: var(--text-2); margin: 12px 0 5px; letter-spacing: 0.1px; }
+    input, select, textarea {
+      width: 100%; background: rgba(9, 12, 20, 0.85); color: var(--text);
+      border: 1px solid var(--border); border-radius: 12px; padding: 12px 13px;
+      font-size: 14px; font-family: var(--sans); transition: border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+    input[type="date"], input[type="time"] { font-family: var(--mono); font-size: 13px; }
+    input:focus, select:focus, textarea:focus {
+      outline: none; border-color: rgba(129, 140, 248, 0.7);
+      box-shadow: 0 0 0 3px rgba(129, 140, 248, 0.14);
+    }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+    .btn-primary {
+      width: 100%; padding: 13px 18px; border-radius: 12px; border: none; cursor: pointer;
+      font-weight: 700; font-size: 14px; letter-spacing: -0.1px;
+      background: linear-gradient(180deg, #F8FAFC 0%, #CBD5E1 100%);
+      color: #05070B; margin-top: 14px; transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+    .btn-primary:active { transform: scale(0.985); }
+    .btn-primary:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-ghost {
+      width: 100%; padding: 11px 14px; border-radius: 12px; cursor: pointer;
+      background: rgba(255,255,255,0.03); color: var(--text-2);
+      border: 1px solid var(--border); font-weight: 600; font-size: 13px; margin-top: 10px;
+    }
+    .pill-btn {
+      background: rgba(255,255,255,0.04); color: var(--text-2); border: 1px solid var(--border);
+      border-radius: 999px; padding: 6px 12px; font-size: 12px; font-weight: 600; cursor: pointer;
+      white-space: nowrap; transition: border-color 0.15s, background 0.15s;
+    }
+    .pill-btn:hover, .pill-btn.accent { border-color: rgba(129,140,248,0.5); color: #E0E7FF; background: rgba(99,102,241,0.12); }
+
+    .err { color: var(--rose); font-size: 12.5px; margin-top: 8px; }
+    .otp-toast {
+      margin-top: 10px; padding: 10px 12px; border-radius: 11px; cursor: pointer;
+      background: rgba(52, 211, 153, 0.1); border: 1px solid rgba(52, 211, 153, 0.35);
+      color: var(--emerald); font-size: 12.5px; font-family: var(--mono);
+    }
+
+    /* Autocomplete */
+    .ac-wrap { position: relative; }
+    .ac-menu {
+      position: absolute; top: calc(100% + 4px); left: 0; right: 0; z-index: 40;
+      background: #0B101B; border: 1px solid var(--border-strong); border-radius: 12px;
+      max-height: 200px; overflow-y: auto; display: none; box-shadow: 0 16px 36px rgba(0,0,0,0.65);
+    }
+    .ac-opt { padding: 10px 13px; font-size: 13px; border-bottom: 1px solid var(--border); cursor: pointer; }
+    .ac-opt:last-child { border-bottom: none; }
+    .ac-opt:hover { background: rgba(129, 140, 248, 0.12); }
+    .geo-ok { font-family: var(--mono); font-size: 11px; color: var(--emerald); margin-top: 4px; }
+
+    /* Event Cards */
+    .ev-card {
+      background: rgba(9, 12, 20, 0.6); border: 1px solid var(--border); border-radius: 13px;
+      padding: 12px; margin-top: 9px; position: relative;
+    }
+    .ev-del {
+      position: absolute; top: 9px; right: 11px; background: none; border: none;
+      color: var(--muted); cursor: pointer; font-size: 15px;
+    }
+
+    /* App Header */
+    .app-header {
+      padding: 13px 18px 11px; display: flex; justify-content: space-between; align-items: center;
+      border-bottom: 1px solid var(--border); background: rgba(5, 7, 11, 0.82); backdrop-filter: blur(16px);
+    }
+    .wordmark { font-weight: 800; font-size: 15px; letter-spacing: 1.6px; display: flex; align-items: center; gap: 8px; }
+    .mono-chip {
+      font-family: var(--mono); font-size: 10.5px; padding: 3px 8px; border-radius: 999px;
+      background: rgba(129, 140, 248, 0.12); color: #C7D2FE; border: 1px solid rgba(129, 140, 248, 0.28);
+    }
+
+    .tab-pane { display: none; flex: 1; flex-direction: column; overflow: hidden; }
+    .tab-pane.active { display: flex; }
+
+    /* BRIEF / DAILY HIGHLIGHT RING */
+    .score-hero {
+      display: flex; align-items: center; gap: 18px; padding: 4px 0 8px;
+    }
+    .ring-box { position: relative; width: 88px; height: 88px; flex-shrink: 0; }
+    .ring-box svg { transform: rotate(-90deg); width: 88px; height: 88px; }
+    .ring-num {
+      position: absolute; inset: 0; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; font-family: var(--mono);
+    }
+    .ring-num strong { font-size: 24px; font-weight: 700; letter-spacing: -1px; }
+    .ring-num span { font-size: 9px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.8px; }
+
+    .slice-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 14px; }
+    .slice-cell {
+      background: rgba(9, 12, 20, 0.65); border: 1px solid var(--border);
+      border-radius: 11px; padding: 8px 10px;
+    }
+    .slice-cell .lbl { font-family: var(--mono); font-size: 10px; color: var(--muted); text-transform: uppercase; }
+    .slice-cell .val { font-family: var(--mono); font-size: 14px; font-weight: 600; margin-top: 2px; }
+    .bar-track { height: 3px; background: rgba(255,255,255,0.07); border-radius: 2px; margin-top: 5px; overflow: hidden; }
+    .bar-fill { height: 100%; background: var(--indigo); border-radius: 2px; }
+
+    .note-row {
+      display: flex; gap: 9px; align-items: flex-start; font-size: 13px; color: var(--text-2);
+      line-height: 1.45; padding: 7px 0; border-top: 1px solid var(--border);
+    }
+    .note-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--cyan); margin-top: 7px; flex-shrink: 0; }
+
+    .dispatch-item {
+      padding: 12px 0; border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: 4px;
+    }
+    .dispatch-item:first-child { border-top: none; padding-top: 2px; }
+    .dispatch-meta { display: flex; align-items: center; gap: 8px; font-family: var(--mono); font-size: 10.5px; }
+    .badge-tag {
+      padding: 2px 7px; border-radius: 5px; background: rgba(56, 189, 248, 0.1);
+      color: var(--cyan); border: 1px solid rgba(56, 189, 248, 0.24); font-size: 9.5px; letter-spacing: 0.6px;
+    }
+
+    /* Bottom Vector Tab Bar */
+    .tabbar {
+      background: rgba(8, 11, 18, 0.94); backdrop-filter: blur(20px); border-top: 1px solid var(--border);
+      display: grid; grid-template-columns: repeat(5, 1fr);
+      padding: 7px 4px calc(7px + var(--safe-area-inset-bottom, env(safe-area-inset-bottom)));
+    }
+    .tab-item {
+      background: none; border: none; color: var(--muted); cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; gap: 4px;
+      font-size: 10.5px; font-weight: 600; letter-spacing: 0.2px; padding: 3px 0;
+      transition: color 0.15s ease;
+    }
+    .tab-item svg { width: 19px; height: 19px; stroke: currentColor; stroke-width: 1.8; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+    .tab-item.active { color: var(--text); }
+    :root {
+      --bg:#05070a; --surface:rgba(20,24,30,.88); --border:#ffffff18; --muted:#a2abb8;
+      --text:#f7f6f2; --text-2:#d2d6df; --indigo:#f3c48d; --cyan:#aad6f0;
+      --sans:-apple-system,BlinkMacSystemFont,"Plus Jakarta Sans",Roboto,sans-serif;
+    }
+    body { background:radial-gradient(ellipse at 85% 0%,#15212f,transparent 52%),var(--bg); }
+    .screen { min-height:0 }
+    [hidden] { display:none!important }
+    .wrap { max-width:570px; padding:24px 20px 48px }
+    h1 { font-size:32px; letter-spacing:-1.35px; font-weight:700 }
+    .eyebrow,.glass-title { font-size:10px; letter-spacing:1.5px }
+    .eyebrow:before { display:none }
+    .glass { border-radius:23px; padding:20px; box-shadow:inset 0 1px #ffffff08,0 12px 36px #0002 }
+    .app-header { padding:calc(16px + var(--safe-area-inset-top, env(safe-area-inset-top))) 20px 16px; background:#080b10ba; gap:10px }
+    .wordmark { font-size:13px; letter-spacing:2px }
+    #topCityLbl { white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+    .tabbar { background:#10141bf5; border:1px solid var(--border); border-radius:25px;
+      width:min(94%,540px); margin:6px auto calc(10px + var(--safe-area-inset-bottom, env(safe-area-inset-bottom))); padding:4px; box-shadow:0 10px 25px #0006 }
+    .tab-item { min-height:55px; border-radius:21px; justify-content:center; font-size:11px }
+    .tab-item.active { background:#f4c78d14; color:var(--indigo) }
+    .mono-chip,.badge-tag { font-size:10px; background:#ffffff08; border-color:var(--border); color:#d3dce6 }
+    .grid-2 { grid-template-columns:repeat(2,minmax(0,1fr)) }
+    .grid-2>*, input, select, textarea { min-width:0; max-width:100% }
+    button, input, select, textarea { font:inherit }
+    input, select, textarea { font-size:15px; min-height:46px }
+    .pill-btn { min-height:40px }
+    .pill-btn.accent { color:#ffddb8; border-color:#efbf9044; background:#efbf9012 }
+    .btn-primary { background:#f6f3ec; border-radius:16px; min-height:48px }
+    .orb-actions { display:flex; flex-wrap:wrap; gap:7px; margin-top:15px }
+    .orb-card { overflow-wrap:anywhere }
+    .orb-card h2 { font-size:19px; letter-spacing:-.5px; margin:4px 0 8px }
+    .orb-card summary,#addOrbitDetails>summary { cursor:pointer; font-weight:600; padding:12px 0 }
+    .orb-card details { margin-top:12px; border-top:1px solid var(--border) }
+    .orb-card p,.hint { font-size:13px; line-height:1.55; color:var(--text-2); margin:6px 0 }
+    .orb-card .eyebrow { margin:0 }
+    .orb-card .planet { display:grid; grid-template-columns:1fr 1fr 1fr; gap:5px; padding:7px 0; font-size:12px; border-bottom:1px solid var(--border) }
+    .ev-card .grid-2 { grid-template-columns:1fr }
+    .ev-del { width:40px; height:40px; top:0; right:0 }
+    @media(max-width:380px){.grid-2{grid-template-columns:1fr}.wrap{padding-inline:14px}.glass{padding:15px}}
+  </style>
+  <link rel="stylesheet" href="ui.css" />
+</head>
+<body>
+  <canvas id="nebula" aria-hidden="true"></canvas>
+  <canvas id="stars" aria-hidden="true"></canvas>
+  <svg width="0" height="0" aria-hidden="true" style="position:absolute">
+    <defs>
+      <g id="profileM">
+        <path d="M-51 49Q-47 35-25 28Q-14 23-16 11C-28-4-32-26-19-32L-23-33L-12-35Q-7-42 7-37L4-40Q21-39 23-29L19-24Q21-21 20-15L27-7Q28-5 22-4L23 0L21 2L22 5L20 6Q22 15 14 15L8 15Q7 24 20 29Q39 35 43 53L5 65Z"/>
+        <path fill="none" stroke="currentColor" d="M-24-10Q-21-30 1-28Q13-26 19-31M-13 20Q-6 30 11 35M-19 25Q-12 38 21 42M-8-7Q-13-16-15-6Q-14 1-9 1M10-14L18-15M-4 6L8 15"/>
+      </g>
+      <g id="profileF">
+        <path d="M-55 35C-21 30-47-20-18-33Q6-47 19-23Q22-17 20-13L26-6L21-4L22 0L20 2L21 4Q22 11 16 12L8 12C5 26 18 27 29 32Q39 34 43 54L-39 61Z"/>
+        <path fill="none" stroke="currentColor" d="M17-25C-8-27 2 2-20 14S-19 27-40 35M9-32C-24-25-9 16-40 20M1-6Q-8-10-6-1L-2 4M-3 10Q-10 24 10 32M13-12L20-14M-27 49Q-25 25-8 23"/>
+      </g>
+    </defs>
+  </svg>
+
+  <!-- SCREEN 1: AUTH -->
+  <section id="authScreen" class="screen active">
+    <div class="front">
+      <header>
+        <h1>ECLIPTIQ</h1>
+        <p>A personal atlas of your sky</p>
+      </header>
+      <div class="stage" id="authStage" role="group" aria-label="Zodiac constellations">
+        <button type="button" id="prevSign" aria-label="Previous constellation">‹</button>
+        <button type="button" id="nextSign" aria-label="Next constellation">›</button>
+      </div>
+      <p class="sign-name" id="signName"></p>
+      <div class="front-panel">
+        <button class="btn-primary" id="beginBtn" type="button">Begin</button>
+        <div id="authForm" hidden>
+          <label for="emailInput">Your email</label>
+          <input type="email" id="emailInput" placeholder="name@domain.com" autocomplete="email" onkeydown="if(event.key==='Enter')requestOtp()" />
+          <button class="btn-primary" id="reqOtpBtn" onclick="requestOtp()">Send code</button>
+          <div id="otpStep" style="display:none">
+            <div id="devOtpBanner" class="otp-toast" style="display:none" onclick="fillDevOtp()"></div>
+            <label for="otpInput">6-digit code</label>
+            <input type="text" id="otpInput" maxlength="6" inputmode="numeric" autocomplete="one-time-code" placeholder="000000" onkeydown="if(event.key==='Enter')verifyOtp()" />
+            <button class="btn-primary" onclick="verifyOtp()">Enter</button>
+          </div>
+          <div id="authErr" class="err" role="alert"></div>
+          <details>
+            <summary>Server settings</summary>
+            <label for="apiBaseInput">API address for Android or cloud</label>
+            <input type="url" id="apiBaseInput" placeholder="Default: same origin" onchange="saveApiBase()" />
+          </details>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCREEN 2: BIRTH DETAILS, ONE QUESTION AT A TIME -->
+  <section id="onboardScreen" class="screen">
+    <header class="journey-top">
+      <button type="button" id="stepBack" aria-label="Previous question">‹</button>
+      <nav id="stepDots" aria-label="Questions"></nav>
+    </header>
+    <div class="stage" id="obStage" aria-hidden="true"></div>
+    <p class="sign-name" id="obCaption" aria-live="polite"></p>
+    <form class="journey" id="journey" novalidate>
+      <section class="step" data-step="name">
+        <h1><label for="obName">What’s your name?</label></h1>
+        <input type="text" id="obName" class="big" placeholder="Full name" maxlength="120" autocomplete="name" />
+      </section>
+      <section class="step" data-step="gender">
+        <h1 id="genderQ">How should the stars draw you?</h1>
+        <div class="choices figures" data-for="obGender" role="radiogroup" aria-labelledby="genderQ">
+          <button type="button" data-value="M"><svg viewBox="-54 -54 108 108" aria-hidden="true"><use href="#profileM"/></svg>Male</button>
+          <button type="button" data-value="F"><svg viewBox="-54 -54 108 108" aria-hidden="true"><use href="#profileF"/></svg>Female</button>
+          <button type="button" data-value="O"><svg viewBox="-54 -54 108 108" aria-hidden="true"><path d="M0-46Q4-4 46 0Q4 4 0 46Q-4 4-46 0Q-4-4 0-46Z"/></svg>Other</button>
+        </div>
+        <p class="hint">This also sets the gender on your profile.</p>
+        <select id="obGender" hidden><option value="O">Other</option><option value="M">Male</option><option value="F">Female</option></select>
+      </section>
+      <section class="step" data-step="date">
+        <h1><label for="obDate">When were you born?</label></h1>
+        <input type="date" id="obDate" class="big" min="1800-01-01" />
+        <p class="hint" id="yearTip" hidden>Tap the year at the top of the calendar to jump to yours.</p>
+      </section>
+      <section class="step" data-step="time">
+        <h1><label for="obTime">What time?</label></h1>
+        <input type="time" id="obTime" class="big" step="1" />
+        <p class="hint" id="uncQ">How sure is that time?</p>
+        <div class="choices" data-for="obUnc" role="radiogroup" aria-labelledby="uncQ">
+          <button type="button" data-value="3">Exact<small>±3 min</small></button>
+          <button type="button" data-value="10">Hospital<small>±10 min</small></button>
+          <button type="button" data-value="20">Roughly<small>±20 min</small></button>
+          <button type="button" data-value="45">Unsure<small>±45 min</small></button>
+        </div>
+        <select id="obUnc" hidden><option value="3">3</option><option value="10" selected>10</option><option value="20">20</option><option value="45">45</option></select>
+      </section>
+      <section class="step" data-step="place">
+        <h1>Where on Earth?</h1>
+        <label for="obBirthPlace">Born in</label>
+        <div class="ac-wrap">
+          <input type="text" id="obBirthPlace" placeholder="Search a city or town" oninput="searchCity('birth')" autocomplete="off" />
+          <div id="acBirth" class="ac-menu"></div>
+        </div>
+        <div id="birthCoordInfo" class="geo-ok"></div>
+        <label for="obCurCity">Living in now</label>
+        <div class="ac-wrap">
+          <input type="text" id="obCurCity" placeholder="Search a city or town" oninput="searchCity('cur')" autocomplete="off" />
+          <div id="acCur" class="ac-menu"></div>
+        </div>
+        <div id="curCoordInfo" class="geo-ok"></div>
+        <button type="button" class="pill-btn" id="sameCity" hidden>Still the same city</button>
+      </section>
+      <section class="step" data-step="events">
+        <h1>Dates that changed your life</h1>
+        <p class="hint">Optional. Exact dates let the app compare nearby birth times using traditional rules. They cannot prove the exact second.</p>
+        <div id="eventsContainer"></div>
+        <button class="btn-ghost" type="button" onclick="addEventRow()">+ Add a date</button>
+      </section>
+      <div id="obErr" class="err" role="alert"></div>
+      <button class="btn-primary" id="stepNext" type="submit">Continue</button>
+      <button class="btn-primary" id="calibrateBtn" type="button" onclick="submitCalibration()" hidden>Calculate my chart</button>
+      <div id="calibResultCard" class="glass" style="display:none"></div>
+    </form>
+  </section>
+
+  <!-- SCREEN 3: MAIN ANDROID SHELL -->
+  <section id="mainScreen" class="screen" style="overflow:hidden;">
+    <header class="app-header">
+      <div class="wordmark">ECLIPTIQ <span class="mono-chip" id="topLagnaPill">—</span></div>
+      <span style="font-family:var(--mono); font-size:11px; color:var(--muted);" id="topCityLbl"></span>
+    </header>
+    <div id="netBanner" class="net-banner" role="status" aria-live="polite" hidden>Offline · Showing saved sky &amp; chats</div>
+
+    <!-- TAB 1: BRIEF (DAILY HIGHLIGHT + 7-DAY STRIP + ACTIVE ESSENCES + SKY DISPATCH) -->
+    <div id="tabBrief" class="tab-pane active" style="overflow-y:auto;">
+      <div class="wrap" style="padding-top:16px;">
+        <div class="seg" id="briefSpan" role="tablist" aria-label="Period">
+          <button type="button" role="tab" aria-selected="true" data-to="today">Today</button><button type="button" role="tab" aria-selected="false" data-to="week">Week</button><button type="button" role="tab" aria-selected="false" data-to="month">Month</button><button type="button" role="tab" aria-selected="false" data-to="year">Year</button>
+        </div>
+        <div id="briefPeriod" hidden></div>
+        <div id="briefToday">
+        <header class="page-head"><h1>Today’s sky</h1><p id="briefMoon"></p></header>
+        <div class="glass">
+          <div id="briefWeekStrip" class="week-strip" role="tablist" aria-label="7-day forecast" hidden></div>
+          <div class="glass-title">
+            <span id="briefDateLbl">Daily Signal</span>
+            <span class="mono-chip" id="briefPausePill">Pause —</span>
+          </div>
+          <div class="score-hero">
+            <div class="ring-box">
+              <svg viewBox="0 0 100 100">
+                <circle cx="50" cy="50" r="42" stroke="rgba(255,255,255,0.07)" stroke-width="7" fill="none" />
+                <circle id="scoreArc" cx="50" cy="50" r="42" stroke="#f3c48d" stroke-width="7" stroke-linecap="round" fill="none" stroke-dasharray="264" stroke-dashoffset="132" />
+              </svg>
+              <div class="ring-num">
+                <strong id="briefScoreNum">—</strong>
+                <span id="ringLabel">Index</span>
+              </div>
+            </div>
+            <div style="flex:1;">
+              <div style="font-size:15px; font-weight:700; line-height:1.35;" id="briefHeadline">Reading today’s sky…</div>
+              <div style="font-size:13px; color:var(--muted); margin-top:6px;" id="briefTaraLbl"></div>
+            </div>
+          </div>
+
+          <div class="slice-grid">
+            <button type="button" class="slice-cell" aria-pressed="false" data-slice="am"><span class="lbl">Morning</span><span class="val" id="slAm">—</span><span class="bar-track"><span class="bar-fill" id="barAm" style="width:50%"></span></span></button>
+            <button type="button" class="slice-cell" aria-pressed="false" data-slice="mid"><span class="lbl">Midday</span><span class="val" id="slMid">—</span><span class="bar-track"><span class="bar-fill" id="barMid" style="width:50%"></span></span></button>
+            <button type="button" class="slice-cell" aria-pressed="false" data-slice="eve"><span class="lbl">Evening</span><span class="val" id="slEve">—</span><span class="bar-track"><span class="bar-fill" id="barEve" style="width:50%"></span></span></button>
+          </div>
+
+          <div id="briefNotesWrap" style="margin-top:12px; display:none;"></div>
+          <div class="brief-foot">
+            <button type="button" class="pill-btn" id="shareBriefBtn" onclick="shareCurrentBrief()">Share brief</button>
+            <button type="button" class="pill-btn accent" id="briefAskBtn" onclick="askSelectedBriefDay()">Ask about today →</button>
+          </div>
+        </div>
+
+        <div class="glass" id="briefThreadsCard" hidden>
+          <div class="glass-title">
+            <span>On your radar</span>
+            <button type="button" class="pill-btn" onclick="switchTab('Memory')">Memory</button>
+          </div>
+          <div id="briefThreadsList"></div>
+        </div>
+
+        <div class="glass">
+          <div class="glass-title">
+            <span>Next three weeks</span>
+            <button class="pill-btn" onclick="enableDailyAlert()" id="alertToggleBtn">Alerts</button>
+          </div>
+          <div id="skyDispatchWrap">
+            <p style="font-size:13px; color:var(--muted);">Scanning stations, ingresses &amp; personal cycle transitions...</p>
+          </div>
+        </div>
+        <details class="glass fold" id="almanacCard" hidden><summary><span>Panchang</span><small></small></summary><div></div></details>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 2: ASK (ZERO-HALLUCINATION CHAT) -->
+    <div id="tabChat" class="tab-pane">
+      <div id="chatFeed"></div>
+      <div class="dock">
+        <button type="button" id="toLatest" aria-label="Jump to latest" hidden><svg viewBox="0 0 24 24" class="ico" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg></button>
+        <div id="recallDrawer" class="recall-drawer" hidden>
+          <div class="recall-head">
+            <svg viewBox="0 0 24 24" class="ico" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4.2-4.2"/></svg>
+            <input type="search" id="chatRecallInput" placeholder="Search #tags, past threads or messages…" autocomplete="off" aria-label="Search past chats and essences" />
+            <button type="button" id="closeRecallBtn" aria-label="Close recall">✕</button>
+          </div>
+          <div id="chatRecallTags" class="tag-rail" hidden></div>
+          <div id="chatRecallResults" class="recall-results" aria-live="polite"></div>
+        </div>
+        <div id="ideas" class="ideas" hidden></div>
+        <div id="quoteBar" hidden><span></span><button type="button" aria-label="Remove quote">✕</button></div>
+        <div class="composer">
+          <button type="button" id="ideasBtn" aria-label="Suggestions" aria-expanded="false"><svg viewBox="0 0 24 24" class="ico" aria-hidden="true"><path d="M12 3q1 8 9 9q-8 1-9 9q-1-8-9-9q8-1 9-9z"/></svg></button>
+          <button type="button" id="recallBtn" aria-label="Search chats and essences" aria-expanded="false"><svg viewBox="0 0 24 24" class="ico" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4.2-4.2"/></svg></button>
+          <textarea id="chatInput" rows="1" enterkeyhint="send" aria-label="Message" placeholder="Ask anything" onkeydown="if(event.key==='Enter'&&!event.shiftKey&&!event.isComposing){event.preventDefault();sendChat();}"></textarea>
+          <button type="button" id="micBtn" aria-label="Voice input" title="Voice input" hidden><svg viewBox="0 0 24 24" class="ico" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6"/></svg></button>
+          <button type="button" id="sendBtn" aria-label="Send"><svg viewBox="0 0 24 24" class="ico" aria-hidden="true"><path class="go" d="M12 19V5M6 11l6-6 6 6"/><path class="halt" d="M7.5 7.5h9v9h-9z"/></svg></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 3: ORBIT (PARTNER SPARK & FAMILY VITALITY) -->
+    <div id="tabOrbit" class="tab-pane">
+      <div class="orbit-hero">
+        <div id="orbitMap" role="group" aria-label="People in your orbit. Drag to spin."></div>
+        <h1 id="orbTitle">Your orbit</h1>
+        <p id="orbCaption" aria-live="polite"></p>
+      </div>
+      <div class="wrap orbit-scroll">
+        <details class="glass" id="addOrbitDetails">
+          <summary style="cursor:pointer; font-weight:700; font-size:13.5px; list-style:none; display:flex; justify-content:space-between; align-items:center;">
+            <span id="orbitHeading">+ Add a person</span>
+            <span style="color:var(--indigo);">⌄</span>
+          </summary>
+          <form id="orbitForm" onsubmit="event.preventDefault();saveOrbitPerson()">
+            <p class="hint">Only add details you have permission to store. Event matching runs on the app server without sending these notes to an AI.</p>
+            <div class="grid-2">
+              <div>
+                <label for="orbName">Name</label>
+                <input type="text" id="orbName" placeholder="Name or nickname" required maxlength="100" />
+              </div>
+              <div>
+                <label for="orbRel">Relation</label>
+                <select id="orbRel" required onchange="updateOrbitFields()">
+                  <option value="">Choose…</option>
+                  <option value="partner">Partner / Lover</option>
+                  <option value="crush">Crush / Dating</option>
+                  <option value="spouse">Spouse</option>
+                  <option value="father">Father</option>
+                  <option value="mother">Mother</option>
+                  <option value="child">Child</option>
+                  <option value="sibling">Sibling</option>
+                  <option value="grandmother">Grandmother</option>
+                  <option value="grandfather">Grandfather</option>
+                  <option value="friend">Friend</option>
+                  <option value="mentor">Mentor</option>
+                  <option value="co-founder">Co-founder</option>
+                  <option value="colleague">Colleague</option>
+                  <option value="other">Other…</option>
+                </select>
+              </div>
+            </div>
+            <label id="customRelLabel" hidden>Relationship
+              <input id="orbCustom" maxlength="60" placeholder="e.g. maternal aunt" />
+            </label>
+            <label id="orbGenderQ">Gender</label>
+            <div class="choices" data-for="orbGender" role="radiogroup" aria-labelledby="orbGenderQ">
+              <button type="button" data-value="F">Female</button><button type="button" data-value="M">Male</button><button type="button" data-value="O">Other</button>
+            </div>
+            <select id="orbGender" hidden><option value="O">Other / not specified</option><option value="F">Female</option><option value="M">Male</option></select>
+            <div class="grid-2">
+              <div>
+                <label for="orbDate">Birth Date</label>
+                <input type="date" id="orbDate" required />
+              </div>
+              <div>
+                <label for="orbTime">Birth Time</label>
+                <input type="time" id="orbTime" step="1" required />
+              </div>
+            </div>
+            <label style="display:flex; align-items:center; gap:8px; margin-top:10px; cursor:pointer;">
+              <input type="checkbox" id="orbTimeKnown" checked onchange="updateOrbitFields()" style="width:auto;" /> I have a recorded time
+            </label>
+            <p class="hint" id="unknownHint" hidden>Without a time we show possible Moon signs and Nakshatras. No rising sign, time estimate or spark score.</p>
+            <label id="rangeLabel">Compare times within
+              <select id="orbUnc"><option value="3">±3 minutes</option><option value="10" selected>±10 minutes</option><option value="20">±20 minutes</option><option value="45">±45 minutes</option></select>
+            </label>
+            <label for="orbPlace">Birth City</label>
+            <div class="ac-wrap">
+              <input type="text" id="orbPlace" placeholder="Search city..." oninput="searchCity('orb')" autocomplete="off" />
+              <div id="acOrb" class="ac-menu"></div>
+            </div>
+            <div id="orbCoordInfo" class="geo-ok"></div>
+            <label><input id="orbManual" type="checkbox" onchange="updateOrbitFields()" style="width:auto;min-height:0"> Enter coordinates instead</label>
+            <div class="grid-2" id="manualCoords" hidden>
+              <label>Latitude<input id="orbLat" type="number" min="-90" max="90" step="any"></label>
+              <label>Longitude<input id="orbLon" type="number" min="-180" max="180" step="any"></label>
+            </div>
+            <details class="more"><summary>Milestones and notes <span>optional</span></summary>
+            <label>Notes<textarea id="orbNotes" maxlength="1000" placeholder="Time source, uncertainty or family context"></textarea></label>
+            <h3>Milestones</h3>
+            <p class="hint">Optional. Add dated events from this person’s life. Put uncertain dates in Notes instead.</p>
+            <div id="orbitEvents"></div>
+            <button class="btn-ghost" type="button" onclick="addEventRow(null,'orbitEvents')">+ Add milestone</button>
+            <label id="estimateLabel"><input type="checkbox" id="orbEstimate" style="width:auto;min-height:0"> Use the estimated time for this chart and Ask</label>
+            <p class="hint">By default, comparisons leave the recorded time in use. Fit scores are not probabilities.</p>
+            </details>
+            <div id="orbErr" class="err" role="alert"></div>
+            <button id="orbSave" class="btn-primary" type="submit">Save and calculate</button>
+            <button type="button" class="btn-ghost" onclick="resetOrbitForm()">Cancel</button>
+          </form>
+        </details>
+        <div id="orbitList" aria-live="polite"></div>
+      </div>
+    </div>
+
+    <!-- TAB 4: MEMORY (ESSENCE LEDGER + IDENTIFIER INDEX + 7 THEMATIC CAPSULES) -->
+    <div id="tabMemory" class="tab-pane" style="overflow-y:auto;">
+      <div class="wrap" style="padding-top:16px;">
+        <header class="page-head">
+          <h1>What I remember</h1>
+          <p>Each chat’s crux, intent, and #identifiers stay searchable. Raw scrollback clears after <span id="retDaysLbl">30</span> days.</p>
+        </header>
+        <div id="memSyncBar" class="mem-sync" aria-live="polite">
+          <span class="sync-dot" id="memSyncDot"></span>
+          <span id="memSyncText">Checking background analysis…</span>
+          <button type="button" class="pill-btn" id="memSyncBtn" onclick="triggerMemoryReindex()" hidden>Sync now</button>
+        </div>
+        <div class="mem-search-box">
+          <svg viewBox="0 0 24 24" class="ico" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4.2-4.2"/></svg>
+          <input type="search" id="memSearchInput" placeholder="Search crux, #identifier, person, place or intent…" autocomplete="off" aria-label="Search memory essences and identifiers" />
+          <button type="button" id="memClearSearchBtn" aria-label="Clear search" hidden>✕</button>
+        </div>
+        <div id="memTagRail" class="tag-rail" aria-label="Quick identifier filters"></div>
+        <section aria-labelledby="essSecTitle">
+          <div class="sec-head">
+            <h2 id="essSecTitle">Conversation essences</h2>
+            <span id="essCountLbl" class="mono-chip">0</span>
+          </div>
+          <div id="essenceCards" aria-live="polite"></div>
+        </section>
+        <details class="more mem-themes-sec" open>
+          <summary>Long-term life themes <span>7 capsules</span></summary>
+          <div id="memoryCards"></div>
+        </details>
+      </div>
+    </div>
+
+    <!-- TAB 5: MATRIX (RECTIFIED CHART + PRIVACY CONTROLS) -->
+    <div id="tabProfile" class="tab-pane" style="overflow-y:auto;">
+      <div class="wrap" style="padding-top:16px;">
+        <div class="seg" id="matrixNav" role="tablist" aria-label="About you">
+          <button type="button" role="tab" aria-selected="true" data-to="portrait">Portrait</button><button type="button" role="tab" aria-selected="false" data-to="timeline">Timeline</button><button type="button" role="tab" aria-selected="false" data-to="chart">Chart</button><button type="button" role="tab" aria-selected="false" data-to="account">Account</button>
+        </div>
+        <div data-part="portrait" id="mxPortrait"></div>
+        <div data-part="timeline" id="mxTimeline" hidden></div>
+        <div data-part="chart" hidden><div id="profileChartBox"></div><div id="mxChart"></div></div>
+        <div data-part="account" hidden>
+        <div class="glass">
+          <div class="glass-title">Open Access · Ad-Free</div>
+          <p style="font-size:13px; color:var(--muted); line-height:1.5;">
+            ECLIPTIQ runs with zero ads and zero subscription paywalls.
+          </p>
+          <div id="dakshinaArea" style="margin-top:12px; display:none;">
+            <a id="dakshinaLink" target="_blank" class="btn-primary" style="display:block; text-align:center; text-decoration:none;">Support Open Research</a>
+          </div>
+        </div>
+        <div class="glass">
+          <div class="glass-title">Your data &amp; privacy</div>
+          <p style="font-size:13px; color:var(--muted); line-height:1.5;">
+            Download a portable JSON copy of your chart, Orbit, and chat essences anytime, or permanently erase your account from the server and device.
+          </p>
+          <div class="orb-actions">
+            <button type="button" class="pill-btn accent" id="exportDataBtn" onclick="exportAccountData()">Export my data</button>
+            <button type="button" class="pill-btn" style="color:var(--rose); border-color:#fb718540;" onclick="deleteAccountPermanently()">Delete account</button>
+          </div>
+        </div>
+        <button class="btn-ghost" onclick="reopenCalibration()">Re-Calibrate Birth Coordinates</button>
+        <button class="btn-ghost" style="color:var(--rose);" onclick="logout()">Sign Out</button>
+        <p class="hint">ECLIPTIQ is free software under the <a href="https://www.gnu.org/licenses/agpl-3.0.html" target="_blank" rel="noopener">GNU AGPL v3</a>, with no warranty. <a href="https://github.com/ssin25/ecliptiq" target="_blank" rel="noopener">Get the source code</a>. Planet positions: Swiss Ephemeris.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- VECTOR BOTTOM BAR -->
+    <nav class="tabbar">
+      <button class="tab-item active" id="navBrief" onclick="switchTab('Brief')">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+        <span>Brief</span>
+      </button>
+      <button class="tab-item" id="navChat" onclick="switchTab('Chat')">
+        <svg viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+        <span>Ask</span>
+      </button>
+      <button class="tab-item" id="navOrbit" onclick="switchTab('Orbit')">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><ellipse cx="12" cy="12" rx="10" ry="4.5" transform="rotate(-25 12 12)"/></svg>
+        <span>Orbit</span>
+      </button>
+      <button class="tab-item" id="navMemory" onclick="switchTab('Memory')">
+        <svg viewBox="0 0 24 24"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+        <span>Memory</span>
+      </button>
+      <button class="tab-item" id="navProfile" onclick="switchTab('Profile')">
+        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>
+        <span>Matrix</span>
+      </button>
+    </nav>
+  </section>
+
+<script src="vendor/marked.js"></script>
+<script src="vendor/purify.js"></script>
+<script src="cosmos.js"></script>
+<script src="rich.js"></script>
+<script src="insights.js"></script>
+<script>
+/* 1. ON-PHONE INDEXEDDB (30-DAY BOUNDED CACHE + OFFLINE ESSENCES) */
+const PHONE_DB = 'EcliptiqPhoneDB';
+const RETENTION_MS = 30 * 24 * 60 * 60 * 1000;
+
+function openPhoneDB() {
+  return new Promise((res, rej) => {
+    const r = indexedDB.open(PHONE_DB, 2);
+    r.onupgradeneeded = (e) => {
+      const db = e.target.result;
+      if (!db.objectStoreNames.contains('chats')) {
+        db.createObjectStore('chats', { keyPath: 'localId', autoIncrement: true }).createIndex('userId', 'userId', { unique: false });
+      }
+      if (!db.objectStoreNames.contains('essences')) {
+        db.createObjectStore('essences', { keyPath: 'id' }).createIndex('userId', 'userId', { unique: false });
+      }
+    };
+    r.onsuccess = () => res(r.result);
+    r.onerror = () => rej(r.error);
+  });
+}
+
+async function saveMsgToPhone(userId, role, content, meta={}, tsOverride=null, serverId=null, essenceKey='') {
+  try {
+    const db = await openPhoneDB();
+    const tx = db.transaction('chats', 'readwrite');
+    const st = tx.objectStore('chats');
+    const ts = tsOverride || Date.now();
+    st.add({ userId, role, content, meta, ts, id: serverId, essence_key: essenceKey || '' });
+    const cut = Date.now() - RETENTION_MS;
+    st.openCursor().onsuccess = (ev) => {
+      const c = ev.target.result;
+      if (c) { if (c.value.ts < cut) c.delete(); c.continue(); }
+    };
+  } catch (_) {}
+}
+
+async function loadMsgsFromPhone(userId) {
+  try {
+    const db = await openPhoneDB();
+    return await new Promise((resolve) => {
+      const req = db.transaction('chats', 'readonly').objectStore('chats').index('userId').getAll(userId);
+      req.onsuccess = () => resolve((req.result || []).filter(m => m.ts >= Date.now() - RETENTION_MS).slice(-60));
+      req.onerror = () => resolve([]);
+    });
+  } catch (_) { return []; }
+}
+
+async function replacePhoneCacheFromServer(userId, msgs) {
+  try {
+    const db = await openPhoneDB();
+    await new Promise((resolve) => {
+      const tx = db.transaction('chats', 'readwrite');
+      const st = tx.objectStore('chats');
+      st.index('userId').openKeyCursor(IDBKeyRange.only(userId)).onsuccess = (e) => {
+        const c = e.target.result;
+        if (c) { st.delete(c.primaryKey); c.continue(); }
+      };
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => resolve();
+    });
+    for (const m of (msgs || [])) {
+      const parsedTs = m.created_at ? Date.parse(m.created_at) : Date.now();
+      await saveMsgToPhone(userId, m.role, m.content, m.meta || {}, Number.isFinite(parsedTs) ? parsedTs : Date.now(), m.id || null, m.essence_key || '');
+    }
+  } catch (_) {}
+}
+
+async function syncEssencesToPhone(userId, essences) {
+  try {
+    const db = await openPhoneDB();
+    const tx = db.transaction('essences', 'readwrite');
+    const st = tx.objectStore('essences');
+    st.index('userId').openKeyCursor(IDBKeyRange.only(userId)).onsuccess = (e) => {
+      const c = e.target.result;
+      if (c) { st.delete(c.primaryKey); c.continue(); }
+    };
+    tx.oncomplete = () => {
+      const wtx = db.transaction('essences', 'readwrite');
+      const wst = wtx.objectStore('essences');
+      for (const es of (essences || [])) wst.put(Object.assign({}, es, { userId }));
+    };
+  } catch (_) {}
+}
+
+/* 2. API & AUTH */
+function isNative() { return !!window.Capacitor?.isNativePlatform?.(); }
+
+/* On a phone or emulator, `npm run phone` forwards localhost:8899 to the backend on this computer. */
+function getApiBase() {
+  const saved = localStorage.getItem('vp_api_base') || '';
+  if (saved) return saved.replace(/\/+$/, '');
+  return isNative() ? 'http://localhost:8899' : '';
+}
+function saveApiBase() { localStorage.setItem('vp_api_base', document.getElementById('apiBaseInput').value.trim()); }
+
+let authToken = localStorage.getItem('vp_jwt') || '';
+let currentUser = null;
+let currentProfile = null;
+let currentLifeEvents = [];
+let devOtpCode = '';
+let selectedBirthGeo = null, selectedCurGeo = null, selectedOrbGeo = null;
+let cachedMemoryPayload = null, activeMemFilter = '';
+let memPollTimer = null, memSearchTimer = null, recallSearchTimer = null;
+const draftKey = () => `ecliptiq_calibration_draft_v2:${currentUser.id}`;
+const byId = id => document.getElementById(id);
+function escapeText(value) {
+  const span = document.createElement('span');
+  span.textContent = String(value ?? '');
+  return span.innerHTML;
+}
+
+const mansion = text => String(text || '').replace(/^P\./, 'Purva ').replace(/^U\./, 'Uttara ').replace(/-(\d)$/, ', quarter $1');
+
+function saveDraftToLocal() {
+  try {
+    const evs = readEvents('eventsContainer', true);
+    const draft = {
+      full_name: document.getElementById('obName').value,
+      gender: document.getElementById('obGender').value,
+      uncertainty_minutes: document.getElementById('obUnc').value,
+      dob_date: document.getElementById('obDate').value,
+      dob_time: document.getElementById('obTime').value,
+      selectedBirthGeo,
+      selectedCurGeo,
+      life_events: evs,
+    };
+    localStorage.setItem(draftKey(), JSON.stringify(draft));
+  } catch (error) { byId('obErr').textContent = `Draft not saved: ${error.message}`; }
+}
+
+function populateCalibrationForm(prof, events) {
+  let srcProf = prof;
+  let srcEvents = events;
+  if (!srcProf) {
+    try {
+      const savedDraft = JSON.parse(localStorage.getItem(draftKey()) || 'null');
+      if (savedDraft) {
+        document.getElementById('obName').value = savedDraft.full_name || '';
+        document.getElementById('obGender').value = savedDraft.gender || 'O';
+        document.getElementById('obUnc').value = String(savedDraft.uncertainty_minutes || '10');
+        if (savedDraft.dob_date) document.getElementById('obDate').value = savedDraft.dob_date;
+        if (savedDraft.dob_time) document.getElementById('obTime').value = savedDraft.dob_time;
+        if (savedDraft.selectedBirthGeo) {
+          selectedBirthGeo = savedDraft.selectedBirthGeo;
+          document.getElementById('obBirthPlace').value = selectedBirthGeo.name;
+          document.getElementById('birthCoordInfo').textContent = `${selectedBirthGeo.lat}°, ${selectedBirthGeo.lon}° · ${selectedBirthGeo.tz_name}`;
+        }
+        if (savedDraft.selectedCurGeo) {
+          selectedCurGeo = savedDraft.selectedCurGeo;
+          document.getElementById('obCurCity').value = selectedCurGeo.name;
+          document.getElementById('curCoordInfo').textContent = `${selectedCurGeo.lat}°, ${selectedCurGeo.lon}° · ${selectedCurGeo.tz_name}`;
+        }
+        const wrap = document.getElementById('eventsContainer');
+        wrap.innerHTML = '';
+        (savedDraft.life_events || []).forEach(ev => addEventRow(ev));
+        return;
+      }
+    } catch (_) {}
+    return;
+  }
+
+  document.getElementById('obName').value = srcProf.full_name || '';
+  document.getElementById('obGender').value = srcProf.gender || 'O';
+  const uncVal = String(srcProf.uncertainty_minutes || 10);
+  const uncSel = document.getElementById('obUnc');
+  if ([...uncSel.options].some(o => o.value === uncVal)) uncSel.value = uncVal;
+
+  if (srcProf.raw_dob_iso) {
+    const [dPart, tPart] = srcProf.raw_dob_iso.split('T');
+    if (dPart) document.getElementById('obDate').value = dPart;
+    if (tPart) document.getElementById('obTime').value = tPart.slice(0, 8);
+  }
+  if (srcProf.birth_place && srcProf.birth_lat != null) {
+    selectedBirthGeo = { name: srcProf.birth_place, lat: srcProf.birth_lat, lon: srcProf.birth_lon, tz_name: srcProf.birth_tz_name || 'Asia/Kolkata' };
+    document.getElementById('obBirthPlace').value = selectedBirthGeo.name;
+    document.getElementById('birthCoordInfo').textContent = `${selectedBirthGeo.lat}°, ${selectedBirthGeo.lon}° · ${selectedBirthGeo.tz_name}`;
+  }
+  if (srcProf.current_city && srcProf.current_lat != null) {
+    selectedCurGeo = { name: srcProf.current_city, lat: srcProf.current_lat, lon: srcProf.current_lon, tz_name: srcProf.current_tz_name || 'Asia/Kolkata' };
+    document.getElementById('obCurCity').value = selectedCurGeo.name;
+    document.getElementById('curCoordInfo').textContent = `${selectedCurGeo.lat}°, ${selectedCurGeo.lon}° · ${selectedCurGeo.tz_name}`;
+  }
+
+  const wrap = document.getElementById('eventsContainer');
+  wrap.innerHTML = '';
+  if (srcEvents && srcEvents.length) {
+    srcEvents.forEach(ev => addEventRow(ev));
+  }
+}
+
+async function api(path, opts={}) {
+  const headers = Object.assign({ 'Content-Type': 'application/json' }, opts.headers || {});
+  if (authToken) headers['Authorization'] = `Bearer ${authToken}`;
+  return fetch(getApiBase() + path, Object.assign({}, opts, { headers }));
+}
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  syncChoices();
+  if (id === 'onboardScreen') showStep(0);
+  if (id === 'authScreen') setScene('Welcome');
+}
+
+async function requestOtp() {
+  const email = document.getElementById('emailInput').value.trim();
+  const err = document.getElementById('authErr');
+  err.textContent = '';
+  if (!email) { err.textContent = 'Enter a valid email address.'; return; }
+  document.getElementById('reqOtpBtn').disabled = true;
+  try {
+    const res = await api('/api/auth/request-otp', { method: 'POST', body: JSON.stringify({ email }) });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.detail || 'Failed to send code');
+    document.getElementById('otpStep').style.display = 'block';
+    const b = document.getElementById('devOtpBanner');
+    if (data.dev_otp_preview) {
+      devOtpCode = data.dev_otp_preview;
+      b.style.display = 'block';
+      b.textContent = `DEV CODE: ${devOtpCode} (tap to autofill)`;
+    } else {
+      b.style.display = 'none';
+    }
+  } catch (e) { err.textContent = e.message; }
+  finally { document.getElementById('reqOtpBtn').disabled = false; }
+}
+function fillDevOtp() { document.getElementById('otpInput').value = devOtpCode; }
+
+async function verifyOtp() {
+  const email = document.getElementById('emailInput').value.trim();
+  const otp = document.getElementById('otpInput').value.trim();
+  const err = document.getElementById('authErr');
+  err.textContent = '';
+  try {
+    const res = await api('/api/auth/verify-otp', { method: 'POST', body: JSON.stringify({ email, otp }) });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.detail || 'Verification failed');
+    authToken = data.token;
+    localStorage.setItem('vp_jwt', authToken);
+    await bootstrapAuthenticated();
+  } catch (e) { err.textContent = e.message; }
+}
+
+function logout() {
+  authToken = '';
+  currentUser = currentProfile = selectedBirthGeo = selectedCurGeo = null;
+  currentLifeEvents = [];
+  orbitPeople = [];
+  cachedMemoryPayload = null;
+  activeMemFilter = '';
+  clearTimeout(memPollTimer);
+  clearTimeout(memSearchTimer);
+  clearTimeout(recallSearchTimer);
+  chatRun?.abort();
+  Insights.reset();
+  setQuote('');
+  toggleRecall(false);
+  resetOrbitForm();
+  for (const id of ['eventsContainer','orbitList','memoryCards','essenceCards','memTagRail','chatRecallResults','chatRecallTags','chatFeed','profileChartBox','calibResultCard','birthCoordInfo','curCoordInfo']) byId(id)?.replaceChildren();
+  for (const id of ['obName','obDate','obTime','obBirthPlace','obCurCity','chatInput','memSearchInput','chatRecallInput']) if (byId(id)) byId(id).value = '';
+  byId('obGender').value = 'O';
+  localStorage.removeItem('vp_jwt');
+  localStorage.removeItem('ecliptiq_me');
+  usingSaved = false;
+  localStorage.removeItem('ecliptiq_alerts_on');
+  cancelDailyAlerts();
+  syncAlertButtonLabel();
+  showScreen('authScreen');
+}
+
+/* 3. CITY SEARCH & EXACT-DATE CALIBRATION */
+let acTimer = null;
+function searchCity(which) {
+  clearTimeout(acTimer);
+  if (which === 'birth') {
+    selectedBirthGeo = null;
+    byId('birthCoordInfo').textContent = '';
+  }
+  if (which === 'cur') {
+    selectedCurGeo = null;
+    byId('curCoordInfo').textContent = '';
+  }
+  if (which !== 'orb') updateJourney();
+  if (which === 'orb') {
+    selectedOrbGeo = null;
+    byId('orbCoordInfo').textContent = '';
+    if (byId('orbManual').checked) return;
+  }
+  const inputId = which === 'birth' ? 'obBirthPlace' : (which === 'cur' ? 'obCurCity' : 'orbPlace');
+  const listId = which === 'birth' ? 'acBirth' : (which === 'cur' ? 'acCur' : 'acOrb');
+  const q = document.getElementById(inputId).value.trim();
+  const listEl = document.getElementById(listId);
+  if (q.length < 2) { listEl.style.display = 'none'; return; }
+  acTimer = setTimeout(async () => {
+    const res = await api(`/api/geo/search?q=${encodeURIComponent(q)}`);
+    const data = await res.json();
+    const items = data.results || [];
+    if (byId(inputId).value.trim() !== q || (which === 'orb' && byId('orbManual').checked)) return;
+    if (!items.length) {
+      listEl.style.display = 'none';
+      if (which === 'orb') byId('orbErr').textContent = 'No match. Enter the coordinates instead.';
+      return;
+    }
+    listEl.innerHTML = items.map((it, idx) =>
+      `<div class="ac-opt" data-idx="${idx}">${escapeText(it.name)} <span style="color:var(--muted);font-family:var(--mono);font-size:11px;">${it.lat}, ${it.lon}</span></div>`
+    ).join('');
+    listEl.style.display = 'block';
+    listEl.querySelectorAll('.ac-opt').forEach(el => {
+      el.onclick = () => {
+        const picked = items[Number(el.dataset.idx)];
+        document.getElementById(inputId).value = picked.name;
+        listEl.style.display = 'none';
+        const infoTxt = `${picked.lat}°, ${picked.lon}° · ${picked.tz_name}`;
+        if (which === 'birth') { selectedBirthGeo = picked; document.getElementById('birthCoordInfo').textContent = infoTxt; saveDraftToLocal(); }
+        else if (which === 'cur') { selectedCurGeo = picked; document.getElementById('curCoordInfo').textContent = infoTxt; saveDraftToLocal(); }
+        else { selectedOrbGeo = picked; document.getElementById('orbCoordInfo').textContent = infoTxt; }
+        Rich.buzz();
+        which === 'orb' ? updateOrbitPreview() : updateJourney();
+      };
+    });
+  }, 220);
+}
+
+const EVENT_OPTS = [
+  ['career_breakthrough', 'First Job / Career Breakthrough'],
+  ['job_switch_or_hike', 'Major Promotion / Role Switch'],
+  ['marriage_relationship', 'Marriage / partnership'],
+  ['childbirth', 'Childbirth'],
+  ['property_or_home', 'Property Purchase / Move'],
+  ['major_travel_relocation', 'International / City Relocation'],
+  ['health_or_accident_crisis', 'Acute Health / High-Stress Window'],
+  ['peaceful_thriving_period', 'Peak Flow / Calm Period (Control)'],
+];
+
+function addEventRow(prefill=null, target='eventsContainer') {
+  const wrap = byId(target);
+  const div = document.createElement('div');
+  div.className = 'ev-card';
+  const options = EVENT_OPTS.map(([v, lbl]) => `<option value="${v}">${lbl}</option>`).join('');
+  div.innerHTML = `
+    <button type="button" aria-label="Remove event" class="ev-del">✕</button>
+    <div class="grid-2">
+      <label>Milestone<select class="ev-cat">${options}<option value="other">Other…</option></select></label>
+      <label hidden>Compare as<select class="ev-map"><option value="">Keep as context only</option>${options}</select></label>
+      <label>Date<input type="date" class="ev-date"></label>
+    </div>
+    <label><span class="ev-desc"></span><input class="ev-title" maxlength="500" placeholder="What happened? Include a time if known."></label>
+    <label>Notes (optional)<textarea class="ev-notes" rows="1" maxlength="1000"></textarea></label>
+  `;
+  const cat = div.querySelector('.ev-cat'), map = div.querySelector('.ev-map');
+  const [kind, mapped] = (prefill?.category || EVENT_OPTS[0][0]).split(':');
+  cat.value = kind;
+  map.value = mapped || '';
+  const dateInput = div.querySelector('.ev-date');
+  if (prefill?.event_date?.length === 7) dateInput.type = 'month';
+  dateInput.value = prefill?.event_date || '';
+  div.querySelector('.ev-title').value = prefill?.title || '';
+  div.querySelector('.ev-notes').value = prefill?.notes || '';
+  function toggleMapping() {
+    map.parentElement.hidden = cat.value !== 'other';
+    div.querySelector('.ev-desc').textContent = cat.value === 'other' ? 'Describe this event' : 'Details (optional)';
+  }
+  const changed = () => { if (target === 'eventsContainer') saveDraftToLocal(); };
+  cat.onchange = toggleMapping;
+  div.oninput = changed;
+  div.querySelector('.ev-del').onclick = () => { div.remove(); changed(); };
+  toggleMapping();
+  wrap.appendChild(div);
+}
+
+function readEvents(container, draft=false) {
+  const result = [];
+  for (const el of byId(container).children) {
+    const value = selector => el.querySelector(selector).value;
+    const category = value('.ev-cat'), map = value('.ev-map');
+    const event_date = value('.ev-date'), title = value('.ev-title'), notes = value('.ev-notes');
+    if (!draft) {
+      if (!event_date && !title && !notes && category === EVENT_OPTS[0][0]) continue;
+      if (!event_date || (category === 'other' && !title.trim())) {
+        throw new Error('Add a date and describe any Other event, or remove the unfinished row.');
+      }
+    }
+    result.push({category: category === 'other' && map ? `other:${map}` : category, event_date, title, notes});
+  }
+  return result;
+}
+
+function buildProofRowsHtml(matches) {
+  if (!matches || !matches.length) return '';
+  const items = matches.map(m => `
+    <div style="padding:8px 0; border-top:1px solid var(--border); font-size:12px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+        <span style="font-weight:600; color:var(--text);">${escapeText(m.date)} · ${escapeText(m.type)}</span>
+        <span style="font-family:var(--mono); font-size:11px; color:var(--emerald);">${m.recorded_fit != null ? `${m.recorded_fit} → ` : ''}<b>${m.fit_score}/10</b></span>
+      </div>
+      <div style="color:var(--muted); font-size:11.5px; margin-top:2px;">${escapeText(m.title)}${m.lagna_dasha ? ` · <span style="font-family:var(--mono);color:#C7D2FE">Lagna-Dasha: ${escapeText(m.lagna_dasha)}</span>` : ''}</div>
+    </div>
+  `).join('');
+  return `<div style="margin-top:10px;">${items}</div>`;
+}
+
+async function submitCalibration() {
+  const errEl = document.getElementById('obErr');
+  errEl.textContent = '';
+  const full_name = document.getElementById('obName').value.trim();
+  const gender = document.getElementById('obGender').value;
+  const dob_date = document.getElementById('obDate').value;
+  const dob_time = document.getElementById('obTime').value;
+  const uncertainty_minutes = Number(document.getElementById('obUnc').value);
+
+  if (!full_name || !dob_date || !dob_time) { errEl.textContent = 'Name, Birth Date, and Recorded Time are required.'; return; }
+  if (!selectedBirthGeo || !selectedCurGeo) { errEl.textContent = 'Select both Birth City and Current City from the search dropdown.'; return; }
+
+  let life_events;
+  try { life_events = readEvents('eventsContainer'); }
+  catch (error) { errEl.textContent = error.message; return; }
+
+  const btn = document.getElementById('calibrateBtn');
+  btn.disabled = true;
+  btn.textContent = 'Calculating your sky…';
+  Cosmos.think(true);
+
+  try {
+    const res = await api('/api/onboarding/calibrate', {
+      method: 'POST',
+      body: JSON.stringify({
+        full_name, gender, dob_date, dob_time, uncertainty_minutes,
+        birth_place: selectedBirthGeo.name, birth_lat: selectedBirthGeo.lat, birth_lon: selectedBirthGeo.lon,
+        current_city: selectedCurGeo.name, current_lat: selectedCurGeo.lat, current_lon: selectedCurGeo.lon,
+        life_events,
+      }),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.detail || 'Calibration failed');
+    const r = data.rectification;
+    const card = byId('calibResultCard'), ns = data.natal_summary, scored = (r.event_matches || []).length;
+    byId('onboardScreen').classList.add('revealed');
+    card.style.display = 'block';
+    card.innerHTML = `
+      <h1>${escapeText(ns.lagna_sign)} rising</h1>
+      <p class="reveal-sub">Moon in ${escapeText(ns.moon_sign)} · ${escapeText(mansion(ns.moon_nakshatra))}</p>
+      <button class="btn-primary" type="button" onclick="bootstrapAuthenticated()">Enter your sky</button>
+      <button class="btn-ghost" type="button" onclick="showStep(stepAt)">Change my details</button>
+      <details class="more"><summary>How this was calculated</summary>
+        <p class="hint">Recorded time ${escapeText(r.recorded_dob)}<br>Time used ${escapeText(r.rectified_dob)} (${escapeText(r.shift_human)})<br>
+          Rising ${escapeText(r.lagna)} · D9 ${escapeText(r.d9_navamsha_lagna)} · D10 ${escapeText(r.d10_dashamsha_lagna)} · D7 ${escapeText(r.d7_saptamsha_lagna)}</p>
+        ${scored ? `<p class="hint">Fit with your dates: recorded ${r.recorded_alignment_10 ?? '—'}/10, time used ${r.event_alignment_score_10 ?? '—'}/10, from ${r.seconds_evaluated} candidate seconds. These are traditional scores, not proof of a birth time.</p>` : '<p class="hint">No dates were scored, so your recorded time is used as entered.</p>'}
+        ${buildProofRowsHtml(r.event_matches)}
+        ${contextRows(life_events)}
+      </details>
+      ${r.cusp_note ? `<p class="hint">${escapeText(r.cusp_note)}</p>` : ''}
+    `;
+    Cosmos.shape('sign', signs.findIndex(x => x[0] === ns.lagna_sign));
+    Cosmos.burst();
+    Rich.buzz(25);
+  } catch (e) { errEl.textContent = e.message; }
+  finally { btn.disabled = false; btn.textContent = 'Calculate my chart'; Cosmos.think(false); }
+}
+
+/* 4. BRIEF (7-DAY STRIP + DAILY HIGHLIGHT + ACTIVE ESSENCE RADAR + SKY DISPATCH) */
+let briefDaily = null, briefWeekDays = [], briefSelectedIdx = 0;
+
+function selectBriefDay(idx) {
+  const days = briefWeekDays.length ? briefWeekDays : (briefDaily ? [briefDaily] : []);
+  if (!days.length) return;
+  briefSelectedIdx = Math.max(0, Math.min(days.length - 1, idx));
+  const d = briefDaily = days[briefSelectedIdx];
+
+  byId('briefDateLbl').textContent = d.date_label;
+  byId('briefPausePill').textContent = `Avoid ${d.pause_window}`;
+  byId('briefHeadline').textContent = d.headline;
+  byId('briefTaraLbl').textContent = `Tara: ${String(d.tara).replace(/^\d+-/, '')} · 50 is a typical day`;
+
+  ['Am', 'Mid', 'Eve'].forEach(k => {
+    const v = d.slices[k.toLowerCase()];
+    byId('sl' + k).textContent = v;
+    byId('bar' + k).style.width = `${v}%`;
+  });
+  showSlice(null);
+
+  const nw = byId('briefNotesWrap');
+  if (d.key_notes && d.key_notes.length) {
+    nw.style.display = 'block';
+    nw.innerHTML = d.key_notes.map(n => `<div class="note-row"><span class="note-dot"></span><span>${escapeText(n)}</span></div>`).join('');
+  } else {
+    nw.style.display = 'none';
+  }
+
+  byId('briefAskBtn').textContent = briefSelectedIdx === 0 ? 'Ask about today →' : `Ask about ${d.day_short} →`;
+  document.querySelectorAll('#briefWeekStrip button').forEach((b, k) => b.setAttribute('aria-selected', String(k === briefSelectedIdx)));
+}
+
+function askSelectedBriefDay() {
+  if (!briefDaily || briefSelectedIdx === 0) {
+    sendQuick('How do today and tonight look for me, and what should I plan around?');
+  } else {
+    sendQuick(`How does ${briefDaily.date_label} look across morning, midday, and evening, and what should I plan around?`);
+  }
+}
+
+async function shareCurrentBrief() {
+  if (!briefDaily) return;
+  const lines = [
+    `ECLIPTIQ · ${briefDaily.date_label}`,
+    `Index: ${briefDaily.score}/100 (Morning ${briefDaily.slices.am} · Midday ${briefDaily.slices.mid} · Evening ${briefDaily.slices.eve})`,
+    briefDaily.headline,
+    `Avoid (Rahu Kaal): ${briefDaily.pause_window} · Tara: ${String(briefDaily.tara).replace(/^\d+-/, '')}`,
+    ...(briefDaily.key_notes || []).map(n => `• ${n}`),
+  ];
+  const text = lines.join('\n');
+  const btn = byId('shareBriefBtn');
+  if (canShare()) await shareText(text, `ECLIPTIQ · ${briefDaily.date_label}`);
+  else await Rich.copy(text, btn);
+}
+
+function applyBriefPayload(data) {
+  if (!data?.daily) return;
+  briefWeekDays = data.week_strip?.length ? data.week_strip : [data.daily];
+  const strip = byId('briefWeekStrip');
+  if (briefWeekDays.length > 1) {
+    strip.hidden = false;
+    strip.replaceChildren(...briefWeekDays.map((wd, idx) => {
+      const tone = wd.score >= 60 ? 'good' : wd.score >= 35 ? 'mid' : 'care';
+      return Rich.el('button', {
+        type:'button',
+        role:'tab',
+        class:`wk-pill ${tone}`,
+        'aria-selected':String(idx === 0),
+        onclick:() => { Rich.buzz(6); selectBriefDay(idx); }
+      },
+        Rich.el('span', {}, wd.day_short),
+        Rich.el('b', {}, wd.date_num || ''),
+        Rich.el('em', {}, String(wd.score))
+      );
+    }));
+  } else {
+    strip.hidden = true;
+  }
+  selectBriefDay(0);
+  Insights.almanac(data.almanac);
+  scheduleDailyAlerts().catch(() => {});
+
+  const thCard = byId('briefThreadsCard'), thList = byId('briefThreadsList');
+  const threads = data.active_threads || [];
+  if (threads.length) {
+    thCard.hidden = false;
+    thList.replaceChildren(...threads.map(t => {
+      const tags = (t.identifiers || []).slice(0, 3).join(' ');
+      return Rich.el('div', {class:'radar-item'},
+        Rich.el('div', {class:'radar-main'},
+          Rich.el('b', {}, t.title),
+          Rich.el('p', {}, t.takeaway || t.crux),
+          tags ? Rich.el('small', {}, tags) : null
+        ),
+        Rich.el('button', {
+          type:'button',
+          class:'dispatch-ask',
+          onclick:() => {
+            setQuote(`${t.title} — ${t.crux}`);
+            sendQuick(`Give me an updated sky check for "${t.title}".`);
+          }
+        }, 'Check →')
+      );
+    }));
+  } else {
+    thCard.hidden = true;
+  }
+
+  const sw = document.getElementById('skyDispatchWrap');
+  const evs = data.sky_dispatch || [];
+  if (!evs.length) {
+    sw.innerHTML = '<p style="font-size:13px; color:var(--muted);">Quiet orbital stretch — no major stations, eclipses, or sign shifts active right now.</p>';
+  } else {
+    sw.replaceChildren(...evs.map(ev => {
+      const askBtn = Rich.el('button', {
+        type:'button',
+        class:'dispatch-ask',
+        onclick:() => sendQuick(`What does "${ev.title}" around ${ev.date} mean for my plans and energy?`)
+      }, 'Ask →');
+      return Rich.el('div', {class:'dispatch-item'},
+        Rich.el('div', {class:'dispatch-meta'},
+          Rich.el('span', {style:'color:var(--text); font-weight:600;'}, ev.date || ''),
+          Rich.el('span', {class:'badge-tag'}, ev.badge || ''),
+          askBtn
+        ),
+        Rich.el('div', {style:'font-size:14px; font-weight:700; color:var(--text);'}, ev.title || ''),
+        Rich.el('div', {style:'font-size:12.5px; color:var(--muted); line-height:1.45;'}, ev.impact || '')
+      );
+    }));
+  }
+}
+
+async function loadDailyBrief() {
+  const cacheKey = currentUser?.id ? `ecliptiq_brief_v2:${currentUser.id}` : '';
+  try {
+    const res = await api('/api/brief');
+    if (!res.ok) throw new Error('brief_err');
+    const data = await res.json();
+    if (cacheKey) try { localStorage.setItem(cacheKey, JSON.stringify(data)); } catch (_) {}
+    applyBriefPayload(data);
+  } catch (_) {
+    if (cacheKey) {
+      try {
+        const cached = JSON.parse(localStorage.getItem(cacheKey) || 'null');
+        if (cached) applyBriefPayload(cached);
+      } catch (_) {}
+    }
+  }
+}
+
+function showSlice(key) {
+  if (!briefDaily) return;
+  const value = key ? briefDaily.slices[key] : briefDaily.score;
+  byId('briefScoreNum').textContent = value;
+  byId('ringLabel').textContent = {am:'Morning', mid:'Midday', eve:'Evening'}[key] || 'Index';
+  byId('scoreArc').style.strokeDashoffset = 264 - 264 * Math.max(5, Math.min(100, value)) / 100;
+  byId('scoreArc').style.stroke = value >= 60 ? '#9bd8b4' : value >= 35 ? '#f3c48d' : '#e79aa6';
+  document.querySelectorAll('.slice-cell').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.slice === key)));
+}
+document.querySelectorAll('.slice-cell').forEach(b => {
+  b.onclick = () => showSlice(b.getAttribute('aria-pressed') === 'true' ? null : b.dataset.slice);
+});
+
+function syncAlertButtonLabel() {
+  const btn = byId('alertToggleBtn');
+  if (btn) btn.textContent = localStorage.getItem('ecliptiq_alerts_on') === '1' ? 'Alerts On' : 'Alerts';
+}
+
+/* Android's web view has no navigator.share, so the app uses the native share sheet. */
+function canShare() { return isNative() || !!navigator.share; }
+async function shareText(text, title) {
+  const options = title ? { title, text } : { text };
+  try { await (isNative() ? window.Capacitor.Plugins.Share : navigator).share(options); } catch (_) {}
+}
+
+const ALERT_IDS = [1081, 1082, 1083, 1084, 1085, 1086];
+async function cancelDailyAlerts() {
+  try { await window.Capacitor?.Plugins?.LocalNotifications?.cancel({ notifications: ALERT_IDS.map(id => ({ id })) }); } catch (_) {}
+}
+
+/* One alert per coming day, each with its own text, at 7:00 or up to an hour later. Every time the brief loads, the set is replaced. */
+async function scheduleDailyAlerts() {
+  const local = isNative() && window.Capacitor.Plugins.LocalNotifications;
+  if (!local || localStorage.getItem('ecliptiq_alerts_on') !== '1') return;
+  if ((await local.checkPermissions()).display !== 'granted') { // Blocked later in Android settings.
+    localStorage.removeItem('ecliptiq_alerts_on');
+    syncAlertButtonLabel();
+    return;
+  }
+  const days = briefWeekDays.map(d => ({ ...d, at: new Date(`${d.iso_date}T07:00:00`) })).filter(d => d.at > new Date());
+  await cancelDailyAlerts();
+  if (!days.length) return;
+  await local.schedule({ notifications: days.slice(0, ALERT_IDS.length).map((d, i) => ({
+    id: ALERT_IDS[i],
+    title: `Today’s sky: ${d.score}`,
+    body: `${d.headline} Rahu Kaal ${d.pause_window}.`,
+    schedule: { at: d.at, allowWhileIdle: true },
+    isExactNotification: false, // Otherwise Android sends the user to a settings page for exact alarms.
+  })) });
+}
+
+async function enableDailyAlert() {
+  const btn = byId('alertToggleBtn');
+  if (localStorage.getItem('ecliptiq_alerts_on') === '1') {
+    localStorage.removeItem('ecliptiq_alerts_on');
+    await cancelDailyAlerts();
+    syncAlertButtonLabel();
+    return;
+  }
+  try {
+    const allowed = isNative()
+      ? (await window.Capacitor.Plugins.LocalNotifications.requestPermissions()).display
+      : 'Notification' in window ? await Notification.requestPermission() : 'denied';
+    if (allowed !== 'granted') { btn.textContent = 'Blocked'; return; }
+    localStorage.setItem('ecliptiq_alerts_on', '1');
+    if (isNative()) await scheduleDailyAlerts();
+    else new Notification('ECLIPTIQ', { body: byId('briefHeadline').textContent });
+    syncAlertButtonLabel();
+  } catch (_) {
+    localStorage.removeItem('ecliptiq_alerts_on');
+    btn.textContent = 'Not available';
+  }
+}
+
+/* 5. MAIN SHELL, CHAT, ORBIT & MEMORY */
+let usingSaved = false; // True when the server could not be reached and the saved profile is on screen.
+async function fetchMe() {
+  try {
+    const res = await api('/api/me');
+    if (res.status === 401) return null;
+    if (!res.ok) throw new Error('server_unavailable');
+    const me = await res.json();
+    usingSaved = false;
+    localStorage.setItem('ecliptiq_me', JSON.stringify(me));
+    return me;
+  } catch (error) {
+    const saved = JSON.parse(localStorage.getItem('ecliptiq_me') || 'null');
+    if (!saved?.has_onboarded) throw error;
+    usingSaved = true;
+    return saved;
+  }
+}
+
+async function bootstrapAuthenticated() {
+  if (!authToken) { showScreen('authScreen'); return; }
+  try {
+    const me = await fetchMe();
+    if (!me) { logout(); return; }
+    byId('netBanner').hidden = !usingSaved && navigator.onLine !== false;
+    currentUser = me.user;
+    if (!me.has_onboarded) {
+      populateCalibrationForm(null, []);
+      showScreen('onboardScreen');
+      return;
+    }
+    currentProfile = me.profile;
+    Insights.reset();
+    currentLifeEvents = me.life_events || [];
+    byId('briefMoon').textContent = `${currentProfile.natal_summary.moon_sign} Moon · ${mansion(currentProfile.natal_summary.moon_nakshatra)}`;
+    document.getElementById('retDaysLbl').textContent = me.retention_days || 30;
+    document.getElementById('topLagnaPill').textContent = `${currentProfile.natal_summary.lagna_sign} rising`;
+    document.getElementById('topCityLbl').textContent = currentProfile.current_city.split(',')[0];
+
+    if (me.dakshina_url) {
+      document.getElementById('dakshinaArea').style.display = 'block';
+      document.getElementById('dakshinaLink').href = me.dakshina_url;
+    }
+
+    renderProfileChart(me.profile);
+    showScreen('mainScreen');
+    setScene(document.querySelector('.tab-pane.active').id.slice(3));
+    loadDailyBrief();
+    orbitPeople = await orbitRequest().then(d => d.people).catch(() => []);
+
+    const cached = await loadMsgsFromPhone(currentUser.id);
+    renderHistoryList(cached, currentProfile.full_name);
+
+    const hRes = await api('/api/history').catch(() => null);
+    if (hRes?.ok) {
+      const hData = await hRes.json();
+      const serverMsgs = hData.messages || [];
+      renderHistoryList(serverMsgs, currentProfile.full_name);
+      await replacePhoneCacheFromServer(currentUser.id, serverMsgs);
+    }
+    api('/api/memory').then(r => r.ok ? r.json() : null).then(d => {
+      if (d && currentUser) {
+        cachedMemoryPayload = d;
+        syncEssencesToPhone(currentUser.id, d.essences || []);
+      }
+    }).catch(() => {});
+  } catch (_) {
+    showScreen('authScreen');
+    byId('authErr').textContent = 'ECLIPTIQ can’t be reached. Check your connection, then open the app again.';
+  }
+}
+
+const STARTERS = [
+  ['How is today?', 'Morning, midday and evening', 'How do today and tonight look, and what should I plan around?', 'M12 4v2M12 18v2M4 12h2M18 12h2M6.3 6.3l1.4 1.4M16.3 16.3l1.4 1.4M6.3 17.7l1.4-1.4M16.3 7.7l1.4-1.4|M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7z'],
+  ['Help me decide', 'Two options, side by side', 'I am weighing a decision right now. Help me compare my options.', 'M12 4v16M5 8h14|M5 8l-2.5 6h5zM19 8l-2.5 6h5z'],
+  ['Next 6 months', 'Career and money, charted', 'Map my career and wealth windows over the next 6 months.', 'M4 18l5-6 4 3 7-9|M15 6h5v5'],
+  ['Explain my chart', 'Tap through the houses', 'Show me my birth chart and explain its strongest three features in plain language.', 'M4 4h16v16H4z|M4 4l16 16M20 4L4 20|M12 4l8 8-8 8-8-8z']
+];
+const TOOL_NAMES = {micro_pulse:'Daily index', ephemeris:'Planet positions', drekkana_scan:'Traditional body map', live_prashna:'Chart of this moment',
+  meso_cluster:'Coming weeks', domain_scan:'Life areas', find_best_dates:'Auspicious dates & Muhurta', macro_scan:'5-Dasha long cycles',
+  varshaphala:'Solar return year', shadbala:'Planetary strength', ayurdaya_scan:'Vitality cycles', save_orbit_person:'Saving to Orbit'};
+const RESHAPE = [['Shorter','Make it shorter'], ['Table','Show that as a table'], ['Timeline','Show that as a timeline'], ['Diagram','Show that as a diagram'], ['Hindi','Translate your last answer into simple Hindi']];
+const toolName = name => TOOL_NAMES[name] || name.replace(/^orbit_synastry\((.*)\)$/, 'Comparing with $1');
+let chatRun = null, chatQuote = '';
+
+const answerContext = (visuals, done) => ({visuals, done, user:currentUser?.id, profile:currentProfile, people:orbitPeople, ask:sendQuick});
+
+function addQuestion(text, msgId=null) {
+  const el = Rich.el('div', {class:'msg u'}), quoted = /^About this part of your answer: “([\s\S]+?)”\n\n/.exec(text);
+  if (msgId) el.dataset.msgId = String(msgId);
+  if (quoted) el.append(Rich.el('q', {}, quoted[1]));
+  el.append(quoted ? text.slice(quoted[0].length) : text);
+  byId('chatFeed').append(el);
+  return el;
+}
+
+function buildEssenceChipBar(recalled, essenceKey) {
+  const items = [];
+  if (recalled?.length) {
+    for (const r of recalled.slice(0, 2)) {
+      items.push(Rich.el('button', {
+        type:'button',
+        class:'mem-chip',
+        title:'Open recalled memory essence',
+        onclick:() => openEssenceInMemory(r.essence_key || r.title)
+      }, `↺ ${r.title}`));
+    }
+  } else if (essenceKey) {
+    items.push(Rich.el('button', {
+      type:'button',
+      class:'mem-chip saved',
+      title:'Open distilled essence in Memory',
+      onclick:() => openEssenceInMemory('#' + essenceKey)
+    }, `#${essenceKey}`));
+  }
+  return items.length ? Rich.el('div', {class:'mem-chip-row'}, ...items) : null;
+}
+
+function addAnswer(content, visuals, question, msgId=null, meta=null, essenceKey='') {
+  const {el, icon, ICONS} = Rich;
+  const body = el('div', {class:'rich'}), acts = el('footer', {class:'acts'}), article = el('article', {class:'msg a'}, body, acts);
+  if (msgId) article.dataset.msgId = String(msgId);
+  article.finish = (text, shown, doneMeta=meta, doneEssenceKey=essenceKey) => {
+    Rich.update(body, text, answerContext(shown, true));
+    article.querySelector('.mem-chip-row')?.remove();
+    const chipBar = buildEssenceChipBar(doneMeta?.recalled_essences, doneEssenceKey);
+    if (chipBar) body.before(chipBar);
+    const shapes = el('div', {class:'shapes', hidden:true}, ...RESHAPE.map(([name, ask]) => el('button', {type:'button', onclick:() => sendQuick(ask)}, name)));
+    const button = (name, path, run) => { const b = el('button', {type:'button', title:name, 'aria-label':name, onclick:() => run(b)}, icon(path)); return b; };
+    acts.replaceChildren(
+      button('Copy', ICONS.copy, b => Rich.copy(Rich.words(text), b)),
+      canShare() ? button('Share', ICONS.share, () => shareText(Rich.words(text))) : '',
+      question ? button('Ask again', ICONS.retry, () => sendQuick(question)) : '',
+      button('Report', ICONS.flag, () => Insights.report('chat', text)),
+      button('Change format', ICONS.shape, b => { shapes.hidden = !shapes.hidden; b.setAttribute('aria-expanded', String(!shapes.hidden)); Rich.buzz(); }), shapes);
+  };
+  if (content != null) article.finish(content, visuals, meta, essenceKey);
+  byId('chatFeed').append(article);
+  return {article, body};
+}
+
+function showWelcome() {
+  const hour = new Date().getHours(), first = (currentProfile?.full_name || '').split(' ')[0];
+  const greeting = hour < 5 ? 'Still up' : hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
+  byId('chatFeed').replaceChildren(Rich.el('div', {class:'hello'},
+    Rich.el('h1', {}, first ? `${greeting}, ${first}` : greeting),
+    Rich.el('p', {}, 'What would you like to look at?'),
+    Rich.el('div', {class:'starters'}, ...STARTERS.map(([name, about, ask, path]) => Rich.el('button', {type:'button', onclick:() => sendQuick(ask)}, Rich.icon(path), Rich.el('b', {}, name), Rich.el('span', {}, about))))));
+}
+
+function renderHistoryList(msgs) {
+  if (chatRun) return;
+  if (!msgs.length) { showWelcome(); return; }
+  byId('chatFeed').replaceChildren();
+  let question = '';
+  for (const m of msgs) {
+    if (m.role === 'user') { question = m.content; addQuestion(m.content, m.id); }
+    else addAnswer(m.content || '', m.meta?.visuals, question, m.id, m.meta || null, m.essence_key || '');
+  }
+  toBottom();
+}
+
+const feedGap = () => { const f = byId('chatFeed'); return f.scrollHeight - f.scrollTop - f.clientHeight; };
+function toBottom(smooth) { byId('chatFeed').scrollTo({top:byId('chatFeed').scrollHeight, behavior:smooth ? 'smooth' : 'instant'}); }
+
+function sendQuick(q) {
+  toggleRecall(false);
+  switchTab('Chat');
+  if (chatRun) { byId('chatInput').value = q; growInput(); return; }
+  sendChat(q);
+}
+
+function pollPostChatEssence(owner, article, msgId, attempt=0) {
+  setTimeout(async () => {
+    if (currentUser?.id !== owner) return;
+    try {
+      const res = await api('/api/memory');
+      if (!res.ok) return;
+      const d = await res.json();
+      cachedMemoryPayload = d;
+      syncEssencesToPhone(owner, d.essences || []);
+      const matched = (d.essences || []).find(e => e.last_msg_id === msgId || (e.source_msg_ids || []).includes(msgId));
+      if (matched && article?.isConnected) {
+        article.querySelector('.mem-distilled')?.remove();
+        const tags = (matched.identifiers || []).slice(0, 2).join(' ');
+        const pill = Rich.el('button', {
+          type:'button',
+          class:'mem-chip saved mem-distilled',
+          title:'View distilled essence in Memory',
+          onclick:() => openEssenceInMemory('#' + matched.essence_key)
+        }, `✦ Saved · ${matched.title}${tags ? ` (${tags})` : ''}`);
+        let row = article.querySelector('.mem-chip-row');
+        if (!row) {
+          row = Rich.el('div', {class:'mem-chip-row'});
+          article.querySelector('.rich')?.before(row);
+        }
+        row.append(pill);
+        return;
+      }
+      if (d.analyzer_status?.running && attempt < 2) {
+        pollPostChatEssence(owner, article, msgId, attempt + 1);
+      }
+    } catch (_) {}
+  }, attempt === 0 ? 2200 : 3200);
+}
+
+async function sendChat(preset) {
+  if (chatRun) { chatRun.abort(); return; }
+  const box = byId('chatInput');
+  const typed = (preset ?? box.value).trim();
+  if (!typed) { box.focus(); return; }
+  const message = chatQuote ? `About this part of your answer: “${chatQuote}”\n\n${typed}` : typed;
+  if (preset == null) { box.value = ''; growInput(); }
+  setQuote(''); toggleIdeas(false); toggleRecall(false);
+  document.querySelector('#chatFeed .hello')?.remove();
+  document.querySelectorAll('#chatFeed .followups').forEach(f => f.remove());
+
+  const run = chatRun = new AbortController(), owner = currentUser.id;
+  addQuestion(message);
+  saveMsgToPhone(owner, 'user', message);
+  const {article, body} = addAnswer(null, null, message);
+  const line = Rich.el('span', {class:'shine'}, 'Reading your chart…'), tools = Rich.el('ul', {}), thought = Rich.el('p', {hidden:true});
+  const trace = Rich.el('details', {class:'trace live'}, Rich.el('summary', {}, Rich.el('i', {}), line), tools, thought);
+  article.prepend(trace);
+  article.classList.add('busy');
+  document.querySelector('.composer').classList.add('busy');
+  byId('sendBtn').setAttribute('aria-label', 'Stop');
+  Cosmos.think(true);
+  Rich.buzz(12);
+  toBottom(true);
+
+  let text = '', visuals = null, final = null, failed = '', painting = 0;
+  const began = performance.now(), rows = {};
+  const paint = () => {
+    painting = 0;
+    const follow = feedGap() < 120;
+    Rich.update(body, text, answerContext(visuals, false));
+    if (follow) toBottom();
+  };
+  const fail = why => { failed = why; };
+
+  try {
+    const res = await api('/api/chat/stream', { method:'POST', body:JSON.stringify({message}), signal:run.signal });
+    if (!res.ok) throw new Error(res.status === 401 ? 'Your session expired. Sign in again.' : 'The answer could not be started. Try again.');
+    const reader = res.body.getReader(), dec = new TextDecoder();
+    let buf = '';
+    for (;;) {
+      const {value, done} = await reader.read();
+      if (done) break;
+      buf += dec.decode(value, {stream:true});
+      const parts = buf.split('\n\n');
+      buf = parts.pop() || '';
+      for (const part of parts) {
+        if (!part.startsWith('data: ')) continue;
+        const ev = JSON.parse(part.slice(6));
+        if (ev.kind === 'tool_start') {
+          rows[ev.name] = Rich.el('li', {}, toolName(ev.name)); tools.append(rows[ev.name]);
+          line.textContent = `${toolName(ev.name)}…`;
+        } else if (ev.kind === 'tool_done') rows[ev.name]?.classList.add('ok');
+        else if (ev.kind === 'status') { line.textContent = 'Thinking…'; if (ev.reset) { text = ''; thought.textContent = ''; body.replaceChildren(); } }
+        else if (ev.kind === 'visuals') visuals = ev.visuals;
+        else if (ev.kind === 'thought_delta') { thought.hidden = false; thought.textContent += ev.text.replace(/\*\*/g, ''); }
+        else if (ev.kind === 'text_delta') { text += ev.text; line.textContent = 'Writing…'; painting ||= requestAnimationFrame(paint); }
+        else if (ev.kind === 'done') final = ev;
+        else if (ev.kind === 'error') fail(ev.error);
+      }
+    }
+    if (!final && !failed) fail('The connection closed before the answer finished.');
+  } catch (e) {
+    if (e.name !== 'AbortError') fail(e.message);
+  }
+  cancelAnimationFrame(painting);
+  chatRun = null;
+  document.querySelector('.composer').classList.remove('busy');
+  byId('sendBtn').setAttribute('aria-label', 'Send');
+  Cosmos.think(false);
+  if (currentUser?.id !== owner) return;
+
+  const follow = feedGap() < 160, seconds = Math.max(1, Math.round((performance.now() - began) / 1000));
+  article.classList.remove('busy');
+  trace.classList.remove('live');
+  const count = Object.keys(rows).length;
+  line.className = '';
+  line.textContent = failed ? 'Something went wrong' : run.signal.aborted ? 'Stopped' : count ? `Checked ${count} calculation${count === 1 ? '' : 's'} in ${seconds}s` : `Answered in ${seconds}s`;
+  if (final) {
+    if (final.msg_id) article.dataset.msgId = String(final.msg_id);
+    thought.after(Rich.el('small', {}, final.model));
+  } else if (!count && thought.hidden) trace.classList.add('bare');
+  article.finish(final?.text || text, final?.visuals || visuals, final ? {recalled_essences:final.recalled_essences} : null, '');
+  if (failed) body.append(Rich.el('p', {class:'err', role:'alert'}, failed));
+  if (final) {
+    saveMsgToPhone(owner, 'pandit', final.text, {model:final.model, visuals:final.visuals, recalled_essences:final.recalled_essences}, Date.now(), final.msg_id || null);
+    Rich.buzz(10);
+    if (final.msg_id && !['Quick Check-In', 'Follow-Up Clarification'].includes(final.intent_label)) {
+      pollPostChatEssence(owner, article, final.msg_id);
+    }
+  }
+  if (follow) toBottom(true);
+}
+
+function growInput() {
+  const box = byId('chatInput');
+  box.style.height = 'auto';
+  box.style.height = `${Math.min(box.scrollHeight, 132)}px`;
+  document.querySelector('.composer').classList.toggle('ready', !!box.value.trim());
+}
+function toggleIdeas(on) {
+  if (on) toggleRecall(false);
+  byId('ideas').hidden = !on;
+  byId('ideasBtn').setAttribute('aria-expanded', String(on));
+}
+function toggleRecall(on) {
+  if (on) toggleIdeas(false);
+  byId('recallDrawer').hidden = !on;
+  byId('recallBtn').setAttribute('aria-expanded', String(on));
+  if (on) {
+    runChatRecallSearch(byId('chatRecallInput').value.trim());
+    byId('chatRecallInput').focus({preventScroll:true});
+  }
+}
+function jumpToChatMessage(msgId) {
+  toggleRecall(false);
+  const node = byId('chatFeed').querySelector(`[data-msg-id="${CSS.escape(String(msgId))}"]`);
+  if (!node) return;
+  node.scrollIntoView({behavior:'smooth', block:'center'});
+  node.classList.remove('flash');
+  void node.offsetWidth;
+  node.classList.add('flash');
+  Rich.buzz(10);
+}
+function continueEssenceInChat(ess) {
+  toggleRecall(false);
+  switchTab('Chat');
+  setQuote(`${ess.title} — ${ess.crux}`);
+  byId('chatInput').focus();
+  Rich.buzz(10);
+}
+function openEssenceInMemory(queryOrTag) {
+  toggleRecall(false);
+  activeMemFilter = '';
+  switchTab('Memory');
+  const inp = byId('memSearchInput');
+  inp.value = queryOrTag || '';
+  byId('memClearSearchBtn').hidden = !inp.value;
+  runMemorySearch();
+}
+async function runChatRecallSearch(q='') {
+  const resBox = byId('chatRecallResults'), tagBox = byId('chatRecallTags');
+  try {
+    if (!cachedMemoryPayload) {
+      const mRes = await api('/api/memory');
+      if (mRes.ok) cachedMemoryPayload = await mRes.json();
+    }
+    const topTags = cachedMemoryPayload?.top_identifiers || [];
+    if (topTags.length) {
+      tagBox.hidden = false;
+      tagBox.replaceChildren(...topTags.slice(0, 8).map(t => Rich.el('button', {
+        type:'button',
+        class:`tag-pill${q.toLowerCase() === t.tag.toLowerCase() ? ' on' : ''}`,
+        onclick:() => {
+          const next = byId('chatRecallInput').value.trim() === t.tag ? '' : t.tag;
+          byId('chatRecallInput').value = next;
+          runChatRecallSearch(next);
+        }
+      }, t.tag)));
+    } else {
+      tagBox.hidden = true;
+    }
+
+    let essences = [], messages = [];
+    if (q) {
+      const sRes = await api(`/api/memory/search?q=${encodeURIComponent(q)}`);
+      if (sRes.ok) {
+        const sData = await sRes.json();
+        essences = sData.essences || [];
+        messages = sData.messages || [];
+      }
+    } else {
+      essences = (cachedMemoryPayload?.essences || []).slice(0, 6);
+    }
+
+    const nodes = [];
+    for (const es of essences.slice(0, 6)) {
+      const tagsTxt = (es.identifiers || []).slice(0, 3).join(' ');
+      nodes.push(Rich.el('div', {class:'recall-item'},
+        Rich.el('div', {class:'recall-main', onclick:() => continueEssenceInChat(es)},
+          Rich.el('b', {}, es.title),
+          Rich.el('p', {}, es.crux),
+          tagsTxt ? Rich.el('small', {}, tagsTxt) : null
+        ),
+        Rich.el('button', {type:'button', class:'pill-btn accent', onclick:() => continueEssenceInChat(es)}, 'Continue')
+      ));
+    }
+    for (const m of messages.slice(0, 5)) {
+      const snippet = Rich.words(m.content).slice(0, 110);
+      nodes.push(Rich.el('div', {class:'recall-item msg-hit', onclick:() => jumpToChatMessage(m.id)},
+        Rich.el('div', {class:'recall-main'},
+          Rich.el('small', {}, `${m.role === 'user' ? 'You asked' : 'Answer'} · ${shortRelDate(m.created_at)}`),
+          Rich.el('p', {}, snippet)
+        )
+      ));
+    }
+    if (!nodes.length) {
+      nodes.push(Rich.el('p', {class:'hint', style:'padding:8px 4px;'}, q ? 'No matching essences or recent messages.' : 'Ask a question and its essence + #tags will appear here for instant recall.'));
+    }
+    resBox.replaceChildren(...nodes);
+  } catch (_) {
+    resBox.replaceChildren(Rich.el('p', {class:'hint'}, 'Recall temporarily unavailable.'));
+  }
+}
+
+function setQuote(text) {
+  chatQuote = text;
+  byId('quoteBar').hidden = !text;
+  byId('quoteBar').firstElementChild.textContent = text;
+}
+byId('chatInput').addEventListener('input', growInput);
+byId('sendBtn').onclick = () => sendChat();
+byId('chatInput').addEventListener('beforeinput', e => { // Some phone keyboards send Enter only as a line break.
+  if (isNative() && e.inputType === 'insertLineBreak') { e.preventDefault(); sendChat(); }
+});
+byId('ideas').append(...STARTERS.map(([name, , ask]) => Rich.el('button', {type:'button', onclick:() => sendQuick(ask)}, name)));
+byId('ideasBtn').onclick = () => toggleIdeas(byId('ideas').hidden);
+byId('recallBtn').onclick = () => toggleRecall(byId('recallDrawer').hidden);
+byId('closeRecallBtn').onclick = () => toggleRecall(false);
+byId('chatRecallInput').addEventListener('input', e => {
+  clearTimeout(recallSearchTimer);
+  const val = e.target.value.trim();
+  recallSearchTimer = setTimeout(() => runChatRecallSearch(val), 150);
+});
+byId('quoteBar').lastElementChild.onclick = () => setQuote('');
+byId('toLatest').onclick = () => toBottom(true);
+byId('chatFeed').addEventListener('scroll', () => { byId('toLatest').hidden = feedGap() < 220; }, {passive:true});
+
+/* Select any part of an answer to ask about it. */
+const askSelection = Rich.el('button', {type:'button', id:'askSelection', hidden:true, onpointerdown:e => e.preventDefault(), onclick:() => {
+  setQuote(getSelection().toString().trim().replace(/\s+/g, ' ').slice(0, 500));
+  getSelection().removeAllRanges();
+  byId('chatInput').focus();
+}}, 'Ask about this');
+document.body.append(askSelection);
+document.addEventListener('selectionchange', () => {
+  const sel = getSelection(), node = sel.anchorNode?.parentElement;
+  const ok = !sel.isCollapsed && sel.toString().trim().length > 2 && node?.closest('.rich') && sel.focusNode?.parentElement?.closest('.rich') === node.closest('.rich');
+  askSelection.hidden = !ok;
+  if (!ok) return;
+  const r = sel.getRangeAt(0).getBoundingClientRect();
+  askSelection.style.transform = `translate(${Math.max(12, Math.min(innerWidth - 150, r.left + r.width / 2 - 66))}px, ${Math.min(innerHeight - 130, r.bottom + 12)}px)`;
+});
+
+function contextRows(events) {
+  return events.filter(e => e.category === 'other').map(e =>
+    `<p class="hint">${escapeText(e.event_date)} · ${escapeText(e.title)} · Not scored</p>`).join('');
+}
+
+let editingOrbitId = null;
+function updateOrbitFields() {
+  const known = byId('orbTimeKnown').checked;
+  const custom = byId('orbRel').value === 'other';
+  const manual = byId('orbManual').checked;
+  byId('customRelLabel').hidden = !custom;
+  byId('orbCustom').required = custom;
+  byId('orbTime').disabled = !known;
+  byId('rangeLabel').hidden = byId('estimateLabel').hidden = !known;
+  byId('unknownHint').hidden = known;
+  byId('manualCoords').hidden = !manual;
+  byId('orbLat').disabled = byId('orbLon').disabled = !manual;
+  byId('orbLat').required = byId('orbLon').required = manual;
+  byId('acOrb').style.display = 'none';
+  byId('orbCoordInfo').hidden = manual;
+  syncChoices();
+  updateOrbitPreview();
+}
+
+function resetOrbitForm() {
+  editingOrbitId = selectedOrbGeo = null;
+  byId('orbitForm').reset();
+  byId('orbitEvents').replaceChildren();
+  byId('orbCoordInfo').textContent = byId('orbErr').textContent = '';
+  byId('orbitHeading').textContent = '+ Add a person';
+  byId('addOrbitDetails').open = false;
+  updateOrbitFields();
+}
+
+function editOrbit(p) {
+  resetOrbitForm();
+  const meta = p.natal_summary.orbit || {};
+  editingOrbitId = p.id;
+  byId('orbName').value = p.name;
+  byId('orbRel').value = p.relationship;
+  if (!byId('orbRel').value) {
+    byId('orbRel').value = 'other';
+    byId('orbCustom').value = p.relationship;
+  }
+  byId('orbGender').value = p.gender;
+  byId('orbDate').value = p.dob_iso.slice(0,10);
+  byId('orbTimeKnown').checked = p.time_known;
+  byId('orbTime').value = p.time_known ? p.dob_iso.slice(11,19) : '';
+  const tolerance = String(meta.uncertainty_minutes || 10);
+  const select = byId('orbUnc');
+  if (![...select.options].some(o => o.value === tolerance)) select.add(new Option(`±${tolerance} minutes`,tolerance));
+  select.value = tolerance;
+  byId('orbEstimate').checked = meta.basis === 'estimate';
+  byId('orbPlace').value = p.birth_place;
+  byId('orbLat').value = p.birth_lat;
+  byId('orbLon').value = p.birth_lon;
+  selectedOrbGeo = {name:p.birth_place, lat:p.birth_lat, lon:p.birth_lon};
+  byId('orbCoordInfo').textContent = `${p.birth_lat}°, ${p.birth_lon}° · ${p.birth_tz_name}`;
+  byId('orbNotes').value = p.notes;
+  (meta.life_events || []).forEach(e => addEventRow(e,'orbitEvents'));
+  updateOrbitFields();
+  byId('orbitHeading').textContent = 'Edit profile';
+  byId('addOrbitDetails').open = true;
+  byId('addOrbitDetails').scrollIntoView();
+}
+
+async function orbitRequest(path='', options={}) {
+  const response = await api('/api/circle' + path, options);
+  if (response.status === 401) throw new Error('Session expired. Sign in again.');
+  if (response.status >= 500) throw new Error('Orbit unavailable. Please retry.');
+  const data = await response.json();
+  if (!response.ok) throw new Error(data.detail?.[0]?.msg || data.detail || 'Request failed.');
+  return data;
+}
+
+async function loadOrbitList(openId=null) {
+  const owner = currentUser.id;
+  const wrap = byId('orbitList');
+  try {
+    const {people} = await orbitRequest();
+    if (currentUser?.id !== owner) return;
+    orbitPeople = people;
+    updateOrbitPreview();
+    wrap.replaceChildren();
+    if (!people.length) {
+      wrap.innerHTML = '<p class="hint">Start with someone whose birth details you know.</p>';
+    }
+    for (const p of people) {
+      const ns = p.natal_summary, meta = ns.orbit || {}, report = meta.report;
+      const romantic = ['partner','spouse','crush'].includes(p.relationship);
+      const rb = romantic && p.time_known && ns.resonance_breakdown;
+      const card = document.createElement('article');
+      card.className = 'glass orb-card';
+      card.id = `person-${p.id}`;
+      const events = meta.life_events || [];
+      const label = p.time_known ? `Rising · ${escapeText(p.lagna_sign)}` : 'Time unknown · possible placements';
+      const divisions = Object.entries(ns.divisions || {}).map(([k,v]) => `${escapeText(k)} ${escapeText(v)}`).join(' · ');
+      const planets = p.time_known ? Object.entries(ns.planets || {}).map(([key, v]) =>
+        `<div class="planet"><b>${escapeText(key)}</b><span>${escapeText(v.sign)} ${v.degree}°${v.house ? ` · H${v.house}` : ''}</span><span>${escapeText(v.nakshatra)}${v.d9 ? `<br>D9 ${escapeText(v.d9)}` : ''}</span></div>`).join('') : '';
+      card.innerHTML = `
+        <div class="eyebrow">${escapeText(p.relationship)}</div>
+        <h2>${escapeText(p.name)}</h2>
+        <p>${label}<br>Moon · ${escapeText(p.moon_sign)} · ${escapeText(String(p.moon_nakshatra).split(' / ').map(mansion).join(' / '))}</p>
+        ${rb ? `<p>Symbolic spark · ${p.spark_score}/100</p><p>Spark ${rb.magnetic_spark_35}/35 · Lunar ${rb.emotional_lunar_sync_35}/35 · Stability ${rb.mental_stability_30}/30</p>` : ''}
+        <details ${p.id === openId ? 'open' : ''}>
+          <summary>Chart &amp; milestones · ${events.length}</summary>
+          <p>${escapeText(p.birth_place)} · ${escapeText(p.birth_tz_name)}<br>Recorded: ${escapeText(p.dob_iso.replace('T',' '))}</p>
+          ${report ? `<p>Estimate: ${escapeText(report.rectified_dob)} · ${report.shift_seconds}s<br>
+            Using: ${escapeText(meta.basis)} time · ±${meta.uncertainty_minutes} minutes<br>
+            ${report.seconds_evaluated} candidates · ${report.varga_regimes_tested} chart groups<br>
+            Estimate: D9 ${report.d9_navamsha_lagna} · D10 ${report.d10_dashamsha_lagna} · D7 ${report.d7_saptamsha_lagna}</p>
+            <p>Recorded → estimated fit: ${report.recorded_alignment_10} → ${report.event_alignment_score_10}/10.
+            These scores compare traditional rules, not the likelihood of a correct time.</p>
+            ${buildProofRowsHtml(report.event_matches)}${contextRows(events)}` :
+            `<p>${p.time_known ? 'No scored milestones.' : 'No estimated time. Milestones are saved as context only.'}</p>
+            ${events.map(e => `<p>${escapeText(e.event_date)} · ${escapeText(e.title)}</p>`).join('')}`}
+          ${p.notes ? `<p>${escapeText(p.notes)}</p>` : ''}
+          ${divisions ? `<p>Active chart · ${divisions}</p>` : ''}${planets}
+        </details>
+        <div class="orb-actions"><button class="pill-btn accent">Ask about ${escapeText(p.name.split(' ')[0])}</button>
+        <button class="pill-btn">Edit</button><button class="pill-btn">Remove</button></div>`;
+      const [ask, edit, remove] = card.querySelectorAll('button');
+      if (p.time_known) {
+        const drawn = Rich.wheel(ns, p.name, {ask:sendQuick});
+        if (drawn) card.querySelector('summary').after(drawn);
+      }
+      ask.onclick = () => sendQuick(romantic ? `Compare my chart with ${p.name}. How could we communicate better?`
+        : `Explain ${p.name}'s chart and what the birth time changes, in plain language.`);
+      edit.onclick = () => editOrbit(p);
+      remove.onclick = async () => {
+        if (!confirm(`Remove ${p.name} and their saved Orbit milestones?`)) return;
+        try {
+          await orbitRequest('/' + encodeURIComponent(p.id), {method:'DELETE'});
+          if (editingOrbitId === p.id) resetOrbitForm();
+          await loadOrbitList();
+        } catch (error) { alert(error.message); }
+      };
+      wrap.appendChild(card);
+      if (p.id === openId) card.scrollIntoView({block:'start'});
+    }
+  } catch (error) { wrap.textContent = error.message; }
+}
+
+async function saveOrbitPerson() {
+  const value = id => byId(id).value.trim();
+  const button = byId('orbSave');
+  const owner = currentUser.id;
+  byId('orbErr').textContent = '';
+  try {
+    const location = byId('orbManual').checked
+      ? {name:value('orbPlace'),lat:Number(value('orbLat')),lon:Number(value('orbLon'))} : selectedOrbGeo;
+    if (!location || !location.name || location.name !== value('orbPlace')) throw new Error('Select a city or enter its name and coordinates.');
+    const known = byId('orbTimeKnown').checked;
+    const body = {
+      id:editingOrbitId, name:value('orbName'), gender:value('orbGender'),
+      relationship:value('orbRel') === 'other' ? value('orbCustom') : value('orbRel'),
+      dob_date:value('orbDate'), dob_time:known ? value('orbTime') : null, time_known:known,
+      birth_place:location.name, birth_lat:location.lat, birth_lon:location.lon,
+      uncertainty_minutes:Number(value('orbUnc')), notes:value('orbNotes'),
+      life_events:readEvents('orbitEvents'), use_estimate:known && byId('orbEstimate').checked,
+    };
+    button.disabled = true;
+    button.textContent = 'Calculating chart…';
+    const {person} = await orbitRequest('', {method:'POST', body:JSON.stringify(body)});
+    if (currentUser?.id !== owner) return;
+    resetOrbitForm();
+    await loadOrbitList(person.id);
+  } catch (error) { byId('orbErr').textContent = error.message; }
+  finally { button.disabled = false; button.textContent = 'Save and calculate'; }
+}
+
+const THEME_NAMES = {core_identity:'About you', career_work:'Career and work', health_vitality:'Health', family_relationships:'Family and relationships',
+  travel_relocation:'Travel and moves', wealth_property:'Money and property', spiritual_habits:'Habits and practice'};
+const INTENT_NAMES = {trip_planning:'Trip & travel', decision_weighing:'Decision', career_growth:'Career', relationship_harmony:'Relationships',
+  health_vitality:'Wellbeing', wealth_property:'Money & property', daily_timing:'Daily timing', window_planning:'Short window',
+  macro_outlook:'Long outlook', chart_understanding:'Chart insight', general_guidance:'Guidance'};
+const themeName = key => THEME_NAMES[key] || key.replace(/_/g, ' ');
+const intentName = key => INTENT_NAMES[key] || String(key || 'guidance').replace(/_/g, ' ');
+function shortRelDate(iso) {
+  if (!iso) return '';
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return '';
+  const days = Math.floor((Date.now() - d.getTime()) / 86400000);
+  if (days <= 0) return 'Today';
+  if (days === 1) return 'Yesterday';
+  if (days < 7) return `${days}d ago`;
+  return d.toLocaleDateString(undefined, {day:'numeric', month:'short'});
+}
+
+function renderSyncStatus(status) {
+  const dot = byId('memSyncDot'), txt = byId('memSyncText'), btn = byId('memSyncBtn');
+  if (!status) return;
+  const running = !!status.running, unanalyzed = Number(status.unanalyzed_turns || 0), total = Number(status.total_essences || 0);
+  dot.className = `sync-dot${running ? ' busy' : ' ok'}`;
+  if (running) {
+    txt.textContent = `Distilling chat essence in background${status.pending_count > 1 ? ` (${status.pending_count} queued)` : ''}…`;
+    btn.hidden = true;
+    clearTimeout(memPollTimer);
+    memPollTimer = setTimeout(() => {
+      if (byId('tabMemory').classList.contains('active')) loadThematicMemory();
+    }, 2200);
+  } else if (unanalyzed > 0) {
+    txt.textContent = `${total} essence${total === 1 ? '' : 's'} indexed · ${unanalyzed} chat${unanalyzed === 1 ? '' : 's'} ready to sync`;
+    btn.hidden = false;
+  } else {
+    txt.textContent = total ? `Continuous analysis synced · ${total} essence${total === 1 ? '' : 's'} indexed` : 'Continuous background analysis active';
+    btn.hidden = true;
+  }
+}
+
+function renderTagRail(topTags) {
+  const rail = byId('memTagRail'), q = byId('memSearchInput').value.trim();
+  const chips = [
+    Rich.el('button', {
+      type:'button',
+      class:`tag-pill${!activeMemFilter && !q ? ' on' : ''}`,
+      onclick:() => { activeMemFilter = ''; byId('memSearchInput').value = ''; byId('memClearSearchBtn').hidden = true; renderMemoryView(cachedMemoryPayload); }
+    }, 'All'),
+    Rich.el('button', {
+      type:'button',
+      class:`tag-pill${activeMemFilter === '__pinned__' ? ' on' : ''}`,
+      onclick:() => { activeMemFilter = activeMemFilter === '__pinned__' ? '' : '__pinned__'; renderMemoryView(cachedMemoryPayload); }
+    }, '★ Pinned')
+  ];
+  for (const item of (topTags || [])) {
+    const active = q.toLowerCase() === item.tag.toLowerCase();
+    chips.push(Rich.el('button', {
+      type:'button',
+      class:`tag-pill${active ? ' on' : ''}`,
+      onclick:() => {
+        const next = active ? '' : item.tag;
+        byId('memSearchInput').value = next;
+        byId('memClearSearchBtn').hidden = !next;
+        runMemorySearch();
+      }
+    }, `${item.tag}`, item.count > 1 ? Rich.el('em', {}, String(item.count)) : null));
+  }
+  rail.replaceChildren(...chips);
+}
+
+function renderEssenceList(essences, query='') {
+  const wrap = byId('essenceCards');
+  let shown = essences || [];
+  if (activeMemFilter === '__pinned__') shown = shown.filter(e => e.pinned);
+  byId('essCountLbl').textContent = String(shown.length);
+
+  if (!shown.length) {
+    wrap.replaceChildren(Rich.el('div', {class:'glass'},
+      Rich.el('p', {class:'hint'}, query || activeMemFilter
+        ? 'No conversation essences match this filter.'
+        : 'Each substantive chat is distilled automatically in the background into its crux, intent, and #identifiers.')
+    ));
+    return;
+  }
+
+  wrap.replaceChildren(...shown.map(es => {
+    const pinBtn = Rich.el('button', {
+      type:'button',
+      class:`pin-btn${es.pinned ? ' on' : ''}`,
+      title:es.pinned ? 'Unpin essence' : 'Pin essence for priority recall',
+      'aria-label':es.pinned ? 'Unpin essence' : 'Pin essence',
+      onclick:() => toggleEssencePin(es.id, !es.pinned)
+    }, es.pinned ? '★' : '☆');
+
+    const tagButtons = (es.identifiers || []).map(tg => Rich.el('button', {
+      type:'button',
+      class:`tag-pill small${(es.matched_identifiers || []).includes(tg) ? ' on' : ''}`,
+      onclick:() => {
+        byId('memSearchInput').value = tg;
+        byId('memClearSearchBtn').hidden = false;
+        runMemorySearch();
+      }
+    }, tg));
+
+    return Rich.el('article', {class:`glass ess-card${es.status === 'resolved' ? ' resolved' : ''}`},
+      Rich.el('div', {class:'ess-top'},
+        Rich.el('span', {class:'eyebrow', style:'margin:0'}, themeName(es.primary_theme)),
+        Rich.el('span', {class:'mono-chip'}, intentName(es.user_intent)),
+        es.turn_count > 1 ? Rich.el('span', {class:'mono-chip'}, `${es.turn_count} turns`) : null,
+        es.status === 'resolved' ? Rich.el('span', {class:'mono-chip'}, 'Resolved') : null,
+        Rich.el('span', {class:'ess-date'}, shortRelDate(es.updated_at)),
+        pinBtn
+      ),
+      Rich.el('h3', {class:'ess-title'}, es.title),
+      Rich.el('p', {class:'ess-crux'}, es.crux),
+      es.takeaway ? Rich.el('div', {class:'ess-takeaway'}, Rich.el('strong', {}, 'Key takeaway · '), es.takeaway) : null,
+      tagButtons.length ? Rich.el('div', {class:'ess-tags'}, ...tagButtons) : null,
+      Rich.el('div', {class:'orb-actions'},
+        Rich.el('button', {type:'button', class:'pill-btn accent', onclick:() => continueEssenceInChat(es)}, 'Continue in Ask'),
+        Rich.el('button', {type:'button', class:'pill-btn', onclick:() => toggleEssenceStatus(es.id, es.status === 'resolved' ? 'active' : 'resolved')}, es.status === 'resolved' ? 'Reopen' : 'Mark resolved'),
+        Rich.el('button', {type:'button', class:'pill-btn', onclick:() => deleteEssenceItem(es.id)}, 'Remove')
+      )
+    );
+  }));
+}
+
+function renderThemeBuckets(data, query='') {
+  const wrap = document.getElementById('memoryCards');
+  const themes = data?.available_themes || {};
+  const mems = data?.memories || {};
+  const qLow = (query || '').trim().replace(/^#/, '').toLowerCase();
+  const activeHtml = [], emptyKeys = [];
+
+  for (const [k] of Object.entries(themes)) {
+    const m = mems[k];
+    if (!m || (!m.summary_text && !(m.key_points || []).length)) { emptyKeys.push(k); continue; }
+    const hay = `${themeName(k)} ${m.summary_text || ''} ${(m.key_points || []).join(' ')}`.toLowerCase();
+    if (qLow && !hay.includes(qLow)) continue;
+    const pts = (m.key_points || []).map(p => `<li>${escapeText(p)}</li>`).join('');
+    activeHtml.push(`
+      <div class="glass">
+        <div class="glass-title"><span>${escapeText(themeName(k))}</span><button class="pill-btn" onclick="clearTheme('${k}')">Clear</button></div>
+        <p style="font-size:13.5px; color:var(--text-2); line-height:1.45;">${escapeText(m.summary_text || '')}</p>
+        ${pts ? `<ul style="padding-left:17px; margin-top:8px; font-size:12.5px; color:var(--muted); line-height:1.5;">${pts}</ul>` : ''}
+      </div>
+    `);
+  }
+  if (!qLow && emptyKeys.length) {
+    activeHtml.push(`<div class="glass"><div class="glass-title">Nothing saved yet</div><p class="hint">${emptyKeys.map(themeName).join(', ')}</p></div>`);
+  }
+  wrap.innerHTML = activeHtml.join('') || '<p class="hint" style="padding:8px 2px;">No theme capsules match this search.</p>';
+}
+
+function renderMemoryView(data, searchEssences=null, query='') {
+  if (!data) return;
+  renderSyncStatus(data.analyzer_status);
+  renderTagRail(data.top_identifiers || []);
+  renderEssenceList(searchEssences ?? (data.essences || []), query);
+  renderThemeBuckets(data, query);
+}
+
+async function loadThematicMemory() {
+  const owner = currentUser?.id;
+  if (!owner) return;
+  const res = await api('/api/memory');
+  if (!res.ok || currentUser?.id !== owner) return;
+  const data = await res.json();
+  cachedMemoryPayload = data;
+  syncEssencesToPhone(owner, data.essences || []);
+  const q = byId('memSearchInput').value.trim();
+  if (q) await runMemorySearch();
+  else renderMemoryView(data, null, '');
+}
+
+async function runMemorySearch() {
+  const q = byId('memSearchInput').value.trim();
+  if (!cachedMemoryPayload) { await loadThematicMemory(); return; }
+  if (!q) { renderMemoryView(cachedMemoryPayload, null, ''); return; }
+  const res = await api(`/api/memory/search?q=${encodeURIComponent(q)}`);
+  if (!res.ok) return;
+  const found = await res.json();
+  renderMemoryView(cachedMemoryPayload, found.essences || [], q);
+}
+
+async function triggerMemoryReindex() {
+  const btn = byId('memSyncBtn');
+  btn.disabled = true;
+  btn.textContent = 'Syncing…';
+  try {
+    await api('/api/memory/reindex', { method:'POST', body:JSON.stringify({sync:false}) });
+    await loadThematicMemory();
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Sync now';
+  }
+}
+
+async function toggleEssencePin(id, pinned) {
+  Rich.buzz(10);
+  await api(`/api/memory/essences/${encodeURIComponent(id)}`, { method:'PATCH', body:JSON.stringify({pinned}) });
+  loadThematicMemory();
+}
+
+async function toggleEssenceStatus(id, status) {
+  Rich.buzz(10);
+  await api(`/api/memory/essences/${encodeURIComponent(id)}`, { method:'PATCH', body:JSON.stringify({status}) });
+  loadThematicMemory();
+}
+
+async function deleteEssenceItem(id) {
+  await api(`/api/memory/essences/${encodeURIComponent(id)}`, { method:'DELETE' });
+  loadThematicMemory();
+}
+
+async function clearTheme(th) {
+  await api(`/api/memory/${th}`, { method: 'DELETE' });
+  loadThematicMemory();
+}
+
+byId('memSearchInput').addEventListener('input', e => {
+  const val = e.target.value.trim();
+  byId('memClearSearchBtn').hidden = !val;
+  clearTimeout(memSearchTimer);
+  memSearchTimer = setTimeout(runMemorySearch, 140);
+});
+byId('memClearSearchBtn').onclick = () => {
+  byId('memSearchInput').value = '';
+  byId('memClearSearchBtn').hidden = true;
+  runMemorySearch();
+};
+
+function renderProfileChart(prof) {
+  const ns = prof.natal_summary || {};
+  const rc = prof.rectification || {};
+  const rows = Object.entries(ns.planets || {}).map(([p, v]) =>
+    `<tr><td style="padding:7px 4px;border-bottom:1px solid var(--border);font-weight:600;">${p}</td><td style="padding:7px 4px;border-bottom:1px solid var(--border);font-family:var(--mono);font-size:11.5px;">${v.sign} ${v.degree}° · H${v.house}</td><td style="padding:7px 4px;border-bottom:1px solid var(--border);font-family:var(--mono);font-size:11px;color:var(--muted);">${v.nakshatra} · D9 ${v.d9}</td></tr>`
+  ).join('');
+  document.getElementById('profileChartBox').innerHTML = `
+    <div class="glass">
+      <div class="glass-title"><span>${escapeText(prof.full_name)}</span><span class="mono-chip">Birth chart</span></div>
+      <div style="font-family:var(--mono); font-size:11.5px; color:var(--text-2); line-height:1.7; margin-bottom:12px;">
+        Rectified : ${rc.rectified_dob} (${rc.shift_human})<br/>
+        Origin    : ${escapeText(prof.birth_place)}<br/>
+        Vectors   : ${ns.lagna_sign} Asc · ${ns.moon_sign} Moon (${ns.moon_nakshatra}) · AK ${ns.atmakaraka}
+      </div>
+      <div id="profileWheel"></div>
+      <details class="more"><summary>All placements</summary>
+      <table style="width:100%; border-collapse:collapse; font-size:12.5px;">
+        <tbody>${rows}</tbody>
+      </table></details>
+      ${buildProofRowsHtml(rc.event_matches)}
+      ${contextRows(currentLifeEvents)}
+    </div>
+  `;
+  const drawn = Rich.wheel(ns, '', {ask:sendQuick});
+  if (drawn) byId('profileWheel').append(drawn);
+}
+
+function reopenCalibration() {
+  populateCalibrationForm(currentProfile, currentLifeEvents);
+  document.getElementById('calibResultCard').style.display = 'none';
+  showScreen('onboardScreen');
+}
+
+/* Live sky previews. Only the submitted chart uses the full ephemeris. */
+const signs = [
+  ['Aries', '-38,-16 -7,-12 18,0 25,14 35,18'],
+  ['Taurus', '-36,-24 -13,5 2,16 10,25 15,10 22,-4 36,-27'],
+  ['Gemini', '-34,22 -28,4 -24,-11 -33,-23 -24,-11 4,-17 13,-32 4,-17 18,2 34,19 18,2 12,31'],
+  ['Cancer', '-7,-36 0,-8 -3,7 -28,32 -3,7 30,24'],
+  ['Leo', '-38,18 -19,-7 6,-6 1,-20 13,-31 26,-30 35,-18 23,-14 20,15 -38,18'],
+  ['Virgo', '-38,-14 -20,-9 -6,-20 14,-8 33,-24 14,-8 6,6 25,25 6,6 -13,15 -28,26'],
+  ['Libra', '-30,25 -26,-5 2,-28 29,-6 -26,-5 29,-6 21,28'],
+  ['Scorpio', '-35,8 -32,22 -20,31 -7,26 0,12 -2,-3 8,-15 24,-22 23,-33 24,-22 35,-13'],
+  ['Sagittarius', '-37,5 -15,-4 -3,-23 10,-7 23,-14 36,-5 29,10 18,10 10,-7 -15,-4 -10,20 18,10'],
+  ['Capricorn', '-39,-18 -12,-9 33,-18 23,9 -6,27 -22,9 -39,-18'],
+  ['Aquarius', '-37,-8 -20,-20 -7,-4 1,-12 13,1 35,-7 13,1 16,16 4,32'],
+  ['Pisces', '-16,-29 -7,-36 2,-26 -8,-18 -16,-29 -8,-18 -23,4 -33,22 -10,13 15,4 25,-7 38,-2 35,11 23,14 15,4']
+];
+let orbitPeople = [];
+
+function solarPreview(date) {
+  if (!date) return null;
+  const noon = new Date(date + 'T12:00:00Z');
+  if (!(noon.getUTCFullYear() >= 1800 && noon.getUTCFullYear() <= 2100)) return null;
+  // Low-order solar longitude and linear Lahiri precession from J2000.
+  const days = (noon.getTime() - Date.UTC(2000, 0, 1, 12)) / 86400000;
+  const anomaly = (357.529 + .98560028 * days) * Math.PI / 180;
+  const longitude = 280.459 + .98564736 * days + 1.915 * Math.sin(anomaly) + .020 * Math.sin(2 * anomaly);
+  const lahiri = 23.857 + .01397 * days / 365.25;
+  const angle = ((longitude - lahiri) % 360 + 360) % 360;
+  // A local date without time/zone spans more than a day either side of UTC noon.
+  const first = Math.floor((angle + 360 - 1.2) / 30) % 12;
+  const last = Math.floor((angle + 1.2) / 30) % 12;
+  return first === last ? {index:first, label:`Sidereal Sun · ${signs[first][0]} (approx.)`}
+    : {index:null, label:`Sun near ${signs[first][0]} / ${signs[last][0]} boundary`};
+}
+
+/* Choice buttons drive the hidden selects, so drafts and submission read one source. */
+function syncChoices() {
+  document.querySelectorAll('.choices').forEach(group => {
+    const value = byId(group.dataset.for).value;
+    group.querySelectorAll('button').forEach(b => { b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', String(b.dataset.value === value)); });
+  });
+}
+document.querySelectorAll('.choices').forEach(group => {
+  const select = byId(group.dataset.for);
+  group.addEventListener('click', e => {
+    const button = e.target.closest('button');
+    if (!button) return;
+    select.value = button.dataset.value;
+    Rich.buzz();
+    syncChoices();
+    select.dispatchEvent(new Event('input', {bubbles:true}));
+    select.dispatchEvent(new Event('change', {bubbles:true}));
+  });
+  group.addEventListener('keydown', e => {
+    const step = {ArrowRight:1, ArrowDown:1, ArrowLeft:-1, ArrowUp:-1}[e.key], all = [...group.children];
+    if (!step) return;
+    e.preventDefault();
+    const next = all[(all.indexOf(document.activeElement) + step + all.length) % all.length];
+    next.focus(); next.click();
+  });
+});
+
+/* Welcome */
+let welcomeSign = 11;
+function browseSign(step) {
+  welcomeSign = (welcomeSign + step + signs.length) % signs.length;
+  byId('signName').textContent = signs[welcomeSign][0];
+  if (step) { byId('signName').setAttribute('aria-live', 'polite'); Rich.buzz(); }
+  Cosmos.shape('sign', welcomeSign);
+}
+byId('prevSign').onclick = () => browseSign(-1);
+byId('nextSign').onclick = () => browseSign(1);
+byId('beginBtn').onclick = () => {
+  byId('beginBtn').hidden = true;
+  byId('authForm').hidden = false;
+  Cosmos.burst();
+  byId('emailInput').focus({preventScroll:true});
+};
+function onSwipe(el, run) {
+  let from = null;
+  el.addEventListener('pointerdown', e => { from = [e.clientX, e.clientY]; });
+  addEventListener('pointerup', e => {
+    if (!from) return;
+    const dx = e.clientX - from[0], dy = e.clientY - from[1];
+    from = null;
+    if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.4) run(dx < 0 ? 1 : -1);
+  });
+  addEventListener('pointercancel', () => { from = null; });
+}
+onSwipe(byId('authStage'), browseSign);
+
+/* Birth details, one question at a time */
+const steps = [...document.querySelectorAll('.step')];
+let stepAt = 0;
+const stepReady = {
+  name:() => byId('obName').value.trim() ? '' : 'Add your name to continue.',
+  gender:() => '',
+  date:() => !byId('obDate').value ? 'Add your birth date to continue.' : byId('obDate').value > new Date().toLocaleDateString('en-CA') ? 'That date is in the future.' : '',
+  time:() => byId('obTime').value ? '' : 'Add a time. If you are unsure, enter your best guess and choose Unsure.',
+  place:() => selectedBirthGeo && selectedCurGeo ? '' : 'Pick both cities from the search results.',
+  events:() => ''
+};
+const stepName = i => steps[i].dataset.step;
+const firstUnready = () => { const i = steps.findIndex((_, k) => stepReady[stepName(k)]()); return i < 0 ? steps.length - 1 : i; };
+
+function showStep(i) {
+  stepAt = i;
+  steps.forEach((s, k) => { s.hidden = k !== i; });
+  byId('obErr').textContent = '';
+  byId('stepBack').disabled = i === 0 && !currentProfile;
+  byId('stepNext').hidden = i === steps.length - 1;
+  byId('calibrateBtn').hidden = i !== steps.length - 1;
+  byId('calibResultCard').style.display = 'none';
+  byId('onboardScreen').classList.remove('revealed');
+  document.querySelector('.journey').scrollTop = 0;
+  updateJourney();
+}
+function moveStep(to) {
+  for (let k = stepAt; k < to; k++) {
+    const problem = stepReady[stepName(k)]();
+    if (problem) { if (k !== stepAt) showStep(k); byId('obErr').textContent = problem; Rich.buzz(30); return; }
+  }
+  Rich.buzz(12);
+  Cosmos.burst();
+  showStep(to);
+  const field = steps[to].querySelector('input:not([type=date]):not([type=time])');
+  if (field && !field.value) field.focus({preventScroll:true});
+}
+byId('stepDots').append(...steps.map((s, i) => Rich.el('button', {type:'button', 'aria-label':`Question ${i + 1}: ${s.querySelector('h1').textContent}`, onclick:() => moveStep(i)})));
+byId('stepBack').onclick = () => { if (stepAt) moveStep(stepAt - 1); else { showScreen('mainScreen'); switchTab('Profile'); } };
+byId('journey').onsubmit = e => {
+  e.preventDefault();
+  if (stepAt < steps.length - 1) moveStep(stepAt + 1);
+  else if (!byId('calibrateBtn').disabled) submitCalibration();
+};
+byId('sameCity').onclick = () => {
+  selectedCurGeo = selectedBirthGeo;
+  byId('obCurCity').value = selectedCurGeo.name;
+  byId('curCoordInfo').textContent = byId('birthCoordInfo').textContent;
+  saveDraftToLocal();
+  updateJourney();
+};
+
+function updateJourney() {
+  const step = stepName(stepAt), name = byId('obName').value.trim(), date = byId('obDate').value, preview = solarPreview(date);
+  const figure = () => Cosmos.shape('figure', byId('obGender').value), sign = () => preview?.index != null ? Cosmos.shape('sign', preview.index) : figure();
+  let caption = '';
+  Cosmos.stage(byId('obStage'));
+  Cosmos.clock(stepAt >= 3 ? byId('obTime').value : '');
+  if (step === 'name') name ? Cosmos.shape('word', name) : Cosmos.shape('figure', 'O');
+  else if (step === 'gender') { figure(); caption = name && `Hello, ${name.split(/\s+/)[0]}`; }
+  else if (step === 'place') Cosmos.shape('globe', [selectedBirthGeo, selectedCurGeo].filter(Boolean).map(g => ({lat:g.lat, lon:g.lon})));
+  else { sign(); caption = preview?.label || (date ? 'Sun preview covers 1800–2100' : ''); }
+  if (step === 'time' && byId('obTime').value) {
+    const hour = Number(byId('obTime').value.slice(0, 2));
+    caption = hour < 4 || hour >= 21 ? 'Born at night' : hour < 8 ? 'Born in the early morning' : hour < 17 ? 'Born in the daytime' : 'Born in the evening';
+  }
+  if (byId('obCaption').textContent !== caption) byId('obCaption').textContent = caption;
+  byId('sameCity').hidden = !selectedBirthGeo || !!selectedCurGeo;
+  const reach = firstUnready();
+  [...byId('stepDots').children].forEach((dot, i) => { dot.classList.toggle('past', i < stepAt); dot.toggleAttribute('aria-current', i === stepAt); dot.disabled = i > Math.max(reach, stepAt); });
+}
+for (const id of ['obName','obGender','obDate','obTime']) byId(id).addEventListener('input', updateJourney);
+byId('journey').addEventListener('input', () => { byId('obErr').textContent = ''; });
+
+/* Orbit map: closest people travel on the inner ring. Drag to spin, tap to open. */
+const orbitMap = byId('orbitMap'), RINGS = [.23, .335, .435];
+const ringOf = relation => ['partner','crush','spouse'].includes(relation) ? 0
+  : /father|mother|parent|child|son|daughter|sibling|brother|sister|aunt|uncle|cousin|grand/i.test(relation) ? 1 : 2;
+let orbitTurn = 0, orbitSpeed = 0, orbitDrag = null, orbitFrame = 0, orbitBodies = [];
+
+function buildOrbitMap(ghost) {
+  const people = orbitPeople.filter(p => !(ghost && p.id === editingOrbitId)).map(p => ({id:p.id, name:p.name, ring:ringOf(p.relationship)}));
+  if (ghost) people.push({ghost:true, name:ghost.name, ring:ringOf(ghost.relation)});
+  const key = JSON.stringify(people) + (currentProfile?.full_name || '');
+  if (orbitMap.dataset.key === key) return;
+  orbitMap.dataset.key = key;
+  const initial = text => Array.from(text || '')[0]?.toUpperCase() || '';
+  orbitMap.replaceChildren(...RINGS.map(r => Rich.el('i', {class:'ring', style:`--r:${r}`})), Rich.el('span', {class:'sun'}, initial(currentProfile?.full_name) || '☉'));
+  orbitBodies = people.map(p => {
+    const peers = people.filter(q => q.ring === p.ring);
+    const node = Rich.el('button', {type:'button', class:`planet-btn ring-${p.ring}${p.ghost ? ' ghost' : ''}`, 'aria-label':p.ghost ? `${p.name}, new` : `Open ${p.name}`, onclick:() => {
+      if (p.ghost) return;
+      const card = byId(`person-${p.id}`);
+      if (!card) return;
+      Rich.buzz(12);
+      byId('orbitList').querySelectorAll('.orb-card.lit').forEach(c => c.classList.remove('lit'));
+      card.classList.add('lit');
+      card.scrollIntoView({behavior:'smooth', block:'start'});
+    }}, Rich.el('b', {}, initial(p.name)), Rich.el('span', {}, p.name.split(' ')[0]));
+    orbitMap.append(node);
+    return {node, ring:p.ring, base:peers.indexOf(p) / peers.length * 2 * Math.PI + p.ring * 1.1};
+  });
+  moveOrbit();
+}
+function moveOrbit() {
+  cancelAnimationFrame(orbitFrame);
+  const live = byId('tabOrbit').classList.contains('active') && byId('mainScreen').classList.contains('active');
+  if (!live) return;
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!orbitDrag) { orbitTurn += orbitSpeed + (still ? 0 : .0016); orbitSpeed *= .93; }
+  const w = orbitMap.clientWidth, h = orbitMap.clientHeight, wide = Math.min(w, (h - 54) * 2.05);
+  orbitMap.style.setProperty('--w', `${wide}px`);
+  for (const {node, ring, base} of orbitBodies) {
+    const a = base + orbitTurn * (1.35 - ring * .28), depth = Math.sin(a);
+    node.style.transform = `translate(-50%,-50%) translate(${(w / 2 + Math.cos(a) * RINGS[ring] * wide).toFixed(1)}px, ${(h / 2 + depth * RINGS[ring] * wide * .54).toFixed(1)}px) scale(${(.88 + depth * .14).toFixed(3)})`;
+    node.style.zIndex = depth > 0 ? 3 : 1;
+    node.style.opacity = .8 + depth * .2;
+  }
+  if (!still || Math.abs(orbitSpeed) > .0005) orbitFrame = requestAnimationFrame(moveOrbit);
+}
+orbitMap.addEventListener('pointerdown', e => { orbitDrag = {x:e.clientX, start:e.clientX, moved:false}; });
+addEventListener('pointermove', e => {
+  if (!orbitDrag) return;
+  const dx = e.clientX - orbitDrag.x;
+  if (!orbitDrag.moved && Math.abs(e.clientX - orbitDrag.start) < 7) return;
+  orbitDrag.moved = true; orbitDrag.x = e.clientX;
+  orbitSpeed = -dx * .007; orbitTurn += orbitSpeed;
+  moveOrbit();
+});
+for (const type of ['pointerup','pointercancel']) addEventListener(type, () => { if (orbitDrag) setTimeout(() => { orbitDrag = null; moveOrbit(); }); });
+orbitMap.addEventListener('click', e => { if (orbitDrag?.moved) { e.stopPropagation(); e.preventDefault(); } }, true);
+
+function updateOrbitPreview() {
+  const open = byId('addOrbitDetails').open, value = id => byId(id).value.trim();
+  const name = open ? value('orbName') : '';
+  const relation = value('orbRel') === 'other' ? value('orbCustom') : value('orbRel');
+  const preview = open ? solarPreview(value('orbDate')) : null;
+  byId('tabOrbit').classList.toggle('adding', open);
+  buildOrbitMap(name ? {name, relation} : null);
+  byId('orbTitle').textContent = name ? `You & ${name}` : 'Your orbit';
+  const label = preview?.label || (name ? (relation ? byId('orbRel').value === 'other' ? relation : byId('orbRel').selectedOptions[0].text : 'Choose a relationship to place them')
+    : orbitPeople.length ? 'Drag to spin. Tap someone to open their chart.' : 'Add someone and they join your sky.');
+  if (byId('orbCaption').textContent !== label) byId('orbCaption').textContent = label;
+  if (byId('tabOrbit').classList.contains('active')) preview?.index != null ? Cosmos.shape('sign', preview.index) : Cosmos.shape(null);
+}
+for (const id of ['orbName','orbDate','orbCustom']) byId(id).addEventListener('input', updateOrbitPreview);
+byId('addOrbitDetails').addEventListener('toggle', updateOrbitPreview);
+
+/* What the background shows behind each screen */
+function setScene(name) {
+  if (name === 'Welcome') { Cosmos.stage(byId('authStage')); Cosmos.dim(1); Cosmos.clock(''); browseSign(0); return; }
+  Cosmos.clock(new Date().toTimeString());
+  Cosmos.stage(name === 'Orbit' ? orbitMap : null);
+  Cosmos.dim({Chat:.34, Orbit:.85}[name] ?? .55);
+  if (name === 'Orbit') updateOrbitPreview(); else Cosmos.shape(null);
+}
+
+['obName', 'obGender', 'obUnc', 'obDate', 'obTime'].forEach(id => {
+  const el = document.getElementById(id);
+  if (el) el.addEventListener('change', saveDraftToLocal);
+});
+
+function switchTab(name) {
+  ['Brief', 'Chat', 'Orbit', 'Memory', 'Profile'].forEach(t => {
+    document.getElementById('tab' + t).classList.toggle('active', t === name);
+    document.getElementById('nav' + t).classList.toggle('active', t === name);
+  });
+  document.querySelector('.tabbar').style.setProperty('--at', ['Brief', 'Chat', 'Orbit', 'Memory', 'Profile'].indexOf(name));
+  setScene(name);
+  if (name === 'Orbit') { orbitMap.dataset.key = ''; updateOrbitPreview(); }
+  if (name === 'Chat') { growInput(); toBottom(); }
+  if (name === 'Brief') { loadDailyBrief(); Insights.brief(); }
+  if (name === 'Orbit') loadOrbitList();
+  if (name === 'Memory') loadThematicMemory();
+  if (name === 'Profile') Insights.matrix();
+}
+
+/* Voice Dictation, Account Export/Delete, Offline Sync & Native Android Bridge */
+let speechRec = null, voiceBaseText = '';
+(function initVoiceInput() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const micBtn = byId('micBtn');
+  if (!SR || !micBtn || isNative()) return; // Android's web view lists the API but cannot use it; keyboards have a mic.
+  micBtn.hidden = false;
+  micBtn.onclick = () => {
+    if (speechRec) { speechRec.stop(); return; }
+    try {
+      const rec = speechRec = new SR();
+      rec.lang = navigator.language || 'en-US';
+      rec.interimResults = true;
+      rec.continuous = false;
+      voiceBaseText = byId('chatInput').value.trim();
+      micBtn.classList.add('listening');
+      Rich.buzz(10);
+      rec.onresult = (ev) => {
+        let spoken = '';
+        for (let i = 0; i < ev.results.length; i++) spoken += ev.results[i][0].transcript;
+        byId('chatInput').value = (voiceBaseText ? voiceBaseText + ' ' : '') + spoken.trim();
+        growInput();
+      };
+      rec.onend = rec.onerror = () => {
+        micBtn.classList.remove('listening');
+        speechRec = null;
+      };
+      rec.start();
+    } catch (_) {
+      micBtn.classList.remove('listening');
+      speechRec = null;
+    }
+  };
+})();
+
+async function exportAccountData() {
+  const btn = byId('exportDataBtn');
+  btn.disabled = true;
+  btn.textContent = 'Preparing…';
+  try {
+    const res = await api('/api/me/export');
+    if (!res.ok) throw new Error('Could not export data.');
+    const payload = await res.json();
+    const jsonStr = JSON.stringify(payload, null, 2);
+    const fname = `ecliptiq-export-${new Date().toISOString().slice(0, 10)}.json`;
+    if (isNative()) {
+      const { Filesystem, Share } = window.Capacitor.Plugins;
+      const { uri } = await Filesystem.writeFile({ path: `exports/${fname}`, data: jsonStr, directory: 'CACHE', encoding: 'utf8', recursive: true });
+      try { await Share.share({ title: fname, files: [uri] }); } catch (_) {}
+      return;
+    }
+    const blob = new Blob([jsonStr], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = fname;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
+    Rich.buzz(12);
+  } catch (err) {
+    alert(err.message || 'Export failed.');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Export my data';
+  }
+}
+
+async function deleteAccountPermanently() {
+  if (!confirm('Permanently delete your ECLIPTIQ account, birth chart, Orbit profiles, and all saved memories? This cannot be undone.')) return;
+  try {
+    const res = await api('/api/me', { method: 'DELETE' });
+    if (!res.ok) throw new Error('Could not delete account.');
+    const uid = currentUser?.id;
+    try { indexedDB.deleteDatabase(PHONE_DB); } catch (_) {}
+    if (isNative()) window.Capacitor.Plugins.Filesystem.rmdir({ path: 'exports', directory: 'CACHE', recursive: true }).catch(() => {});
+    if (uid) {
+      localStorage.removeItem(`ecliptiq_calibration_draft_v2:${uid}`);
+      localStorage.removeItem(`ecliptiq_brief_v2:${uid}`);
+      Insights.forget(uid);
+    }
+    logout();
+  } catch (err) {
+    alert(err.message || 'Deletion failed.');
+  }
+}
+
+function syncNetworkBanner() {
+  const offline = navigator.onLine === false;
+  const b = byId('netBanner');
+  if (b) b.hidden = !offline && !usingSaved;
+  if (!offline && usingSaved) { bootstrapAuthenticated(); return; }
+  if (!offline && currentUser && byId('mainScreen').classList.contains('active')) {
+    loadDailyBrief();
+  }
+}
+window.addEventListener('online', syncNetworkBanner);
+window.addEventListener('offline', syncNetworkBanner);
+document.addEventListener('visibilitychange', () => { if (!document.hidden && usingSaved) syncNetworkBanner(); });
+
+/* Follows the window height, not focus: a tap blurs the field before it clicks, and nothing may move in between. */
+function watchKeyboard() {
+  let full = innerHeight, width = innerWidth;
+  addEventListener('resize', () => {
+    const editing = document.activeElement?.matches('input,textarea');
+    full = !editing || innerWidth !== width ? innerHeight : Math.max(full, innerHeight);
+    width = innerWidth;
+    document.documentElement.classList.toggle('typing', editing && innerHeight < full - 150);
+  });
+}
+
+function initAndroidNativeShell() {
+  watchKeyboard();
+  byId('yearTip').hidden = !isNative();
+  // Android shows its normal clock picker only when seconds are not asked for, so ask only if the saved time has them.
+  if (isNative()) document.querySelectorAll('input[type=time]').forEach(i => i.addEventListener('pointerdown', () => {
+    i.step = /:\d\d:(?!00)/.test(i.value) ? 1 : 60;
+  }));
+  syncAlertButtonLabel();
+  syncNetworkBanner();
+  const cap = window.Capacitor;
+  cap?.Plugins?.App?.addListener?.('backButton', () => { if (!goBack()) cap.Plugins.App.minimizeApp(); });
+}
+
+/* Android Back: close what is open, then step out of a section, then go to Brief. False means leave the app. */
+function goBack() {
+  const openDialog = document.querySelector('dialog[open]');
+  if (openDialog) openDialog.close();
+  else if (!byId('recallDrawer').hidden) toggleRecall(false);
+  else if (!byId('ideas').hidden) toggleIdeas(false);
+  else if (byId('onboardScreen').classList.contains('active') && stepAt > 0) moveStep(stepAt - 1);
+  else if (!byId('mainScreen').classList.contains('active')) return false;
+  else if (byId('tabOrbit').classList.contains('active') && byId('addOrbitDetails').open) resetOrbitForm();
+  else if (Insights.back()) return true;
+  else if (!byId('tabBrief').classList.contains('active')) switchTab('Brief');
+  else return false;
+  return true;
+}
+
+document.getElementById('apiBaseInput').value = localStorage.getItem('vp_api_base') || '';
+document.addEventListener('click', e => { if (e.target.closest('.btn-primary,.tab-item,.pill-btn,.btn-ghost')) Rich.buzz(); });
+syncChoices();
+showStep(0);
+setScene('Welcome');
+initAndroidNativeShell();
+bootstrapAuthenticated();
+</script>
+</body>
+</html>

@@ -1,0 +1,49 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Warm solar corona ring -->
+    <path
+        android:pathData="M54,30 A24,24 0 1,1 53.99,30 Z"
+        android:strokeWidth="2.4"
+        android:fillColor="#00000000">
+        <aapt:attr name="android:strokeColor">
+            <gradient
+                android:type="linear"
+                android:startX="32"
+                android:startY="32"
+                android:endX="76"
+                android:endY="76">
+                <item android:offset="0.0" android:color="#FFF7E8" />
+                <item android:offset="0.55" android:color="#F3C48D" />
+                <item android:offset="1.0" android:color="#8F5E32" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Tilted ecliptic orbit arc -->
+    <path
+        android:pathData="M24,61 C31,48 53,42 74,45 C83,46.3 87,50 84,55 C79,63 56,69 35,66 C26,64.7 22,63 24,61 Z"
+        android:strokeColor="#66F3C48D"
+        android:strokeWidth="1.2"
+        android:fillColor="#00000000" />
+
+    <!-- Inner eclipsed disc -->
+    <path
+        android:pathData="M54,33.5 A20.5,20.5 0 1,1 53.99,33.5 Z"
+        android:fillColor="#070A12" />
+
+    <!-- Diamond ring flare at upper-right limb -->
+    <path
+        android:pathData="M69,39 Q70.4,43.8 75.2,45.2 Q70.4,46.6 69,51.4 Q67.6,46.6 62.8,45.2 Q67.6,43.8 69,39 Z"
+        android:fillColor="#FFF6E5" />
+
+    <!-- Companion orbital star -->
+    <path
+        android:pathData="M33,63.5 A2.1,2.1 0 1,1 32.99,63.5 Z"
+        android:fillColor="#F3C48D" />
+</vector>
+

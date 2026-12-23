@@ -1,0 +1,22 @@
+{
+  "name": "vedic-pandit-android",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Zero-Hallucination Vedic Pandit Android Application (Ad-Free, Seva Edition)",
+  "scripts": {
+    "sync:android": "npx cap sync android",
+    "open:android": "npx cap open android",
+    "phone": "bash scripts/phone.sh"
+  },
+  "dependencies": {
+    "@capacitor/android": "^8.7.2",
+    "@capacitor/app": "^8.1.3",
+    "@capacitor/core": "^8.7.2",
+    "@capacitor/filesystem": "^8.1.7",
+    "@capacitor/local-notifications": "^8.3.2",
+    "@capacitor/share": "^8.0.4"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^8.7.2"
+  }
+}

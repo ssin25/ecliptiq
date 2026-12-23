@@ -1,0 +1,31 @@
+name: ecliptiq
+services:
+  app:
+    image: ecliptiq-api:${ECLIPTIQ_TAG:-current}
+    restart: unless-stopped
+    environment:
+      ECLIPTIQ_ENV: production
+      PANDIT_JWT_SECRET: ${PANDIT_JWT_SECRET:?}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:?}
+      SMTP_HOST: ${SMTP_HOST:?}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USER: ${SMTP_USER:?}
+      SMTP_PASS: ${SMTP_PASS:?}
+      SMTP_FROM: ${SMTP_FROM:-}
+    volumes: [data:/data]
+    mem_limit: ${APP_MEMORY:-600m}
+    logging: &logs { driver: json-file, options: { max-size: 10m, max-file: "3" } }
+  web:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on: [app]
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:?}
+    ports: ["80:80", "443:443"]
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - certs:/data
+    logging: *logs
+volumes:
+  data:
+  certs:

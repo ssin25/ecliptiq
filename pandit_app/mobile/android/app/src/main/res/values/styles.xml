@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <style name="AppTheme" parent="Theme.AppCompat.NoActionBar">
+        <item name="colorPrimary">#05070B</item>
+        <item name="colorPrimaryDark">#05070B</item>
+        <item name="colorAccent">#F3C48D</item>
+        <item name="android:statusBarColor">#05070B</item>
+        <item name="android:navigationBarColor">#05070B</item>
+        <item name="android:windowBackground">#05070B</item>
+    </style>
+
+    <style name="AppTheme.NoActionBar" parent="Theme.AppCompat.NoActionBar">
+        <item name="windowActionBar">false</item>
+        <item name="colorPrimary">#05070B</item>
+        <item name="colorAccent">#F3C48D</item>
+        <item name="android:datePickerDialogTheme">@style/AppPicker</item>
+        <item name="android:timePickerDialogTheme">@style/AppPicker</item>
+        <item name="android:alertDialogTheme">@style/AppPicker</item>
+        <item name="windowNoTitle">true</item>
+        <item name="android:windowBackground">#05070B</item>
+        <item name="android:statusBarColor">#05070B</item>
+        <item name="android:navigationBarColor">#05070B</item>
+        <item name="android:background">@null</item>
+    </style>
+
+    <style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">#05070B</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>
+        <item name="postSplashScreenTheme">@style/AppTheme.NoActionBar</item>
+        <item name="android:statusBarColor">#05070B</item>
+        <item name="android:navigationBarColor">#05070B</item>
+    </style>
+
+    <!-- Date and time pickers opened by the web page -->
+    <style name="AppPicker" parent="@android:style/Theme.Material.Dialog.Alert">
+        <item name="android:colorAccent">#F3C48D</item>
+        <item name="android:colorBackgroundFloating">#111826</item>
+        <item name="android:windowTitleStyle">@style/AppDialogTitle</item>
+        <item name="android:datePickerStyle">@style/AppDatePicker</item>
+        <item name="android:timePickerStyle">@style/AppTimePicker</item>
+    </style>
+    <style name="AppDatePicker" parent="@android:style/Widget.Material.DatePicker">
+        <item name="android:headerBackground">#1B2130</item>
+    </style>
+    <style name="AppTimePicker" parent="@android:style/Widget.Material.TimePicker">
+        <item name="android:headerBackground">#1B2130</item>
+        <item name="android:numbersBackgroundColor">#1B2130</item>
+    </style>
+    <style name="AppDialogTitle" parent="@android:style/TextAppearance.Material.Title">
+        <item name="android:textColor">#F6EFE6</item>
+    </style>
+</resources>

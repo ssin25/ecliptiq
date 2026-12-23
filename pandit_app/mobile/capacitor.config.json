@@ -1,0 +1,16 @@
+{
+  "appId": "app.ecliptiq.sidereal",
+  "appName": "ECLIPTIQ",
+  "webDir": "www",
+  "backgroundColor": "#05070B",
+  "plugins": {
+    "SystemBars": {
+      "style": "DARK",
+      "initialViewportFitValueHint": "cover"
+    },
+    "LocalNotifications": {
+      "smallIcon": "ic_stat_ecliptiq",
+      "iconColor": "#F3C48D"
+    }
+  }
+}

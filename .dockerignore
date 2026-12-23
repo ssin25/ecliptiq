@@ -1,0 +1,7 @@
+*
+!LICENSE
+!scripts/*.py
+!pandit_app/backend/*.py
+!pandit_app/backend/requirements.txt
+!pandit_app/mobile/www
+pandit_app/backend/test_*.py
